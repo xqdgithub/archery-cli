@@ -1,7 +1,9 @@
+using System.Linq;
 using System.Text.Json;
 using CliFx;
 using CliFx.Binding;
 using CliFx.Infrastructure;
+using Archery.Core.Config;
 using Archery.Core.FastQuery;
 
 namespace ArcheryCli.Commands;
@@ -48,5 +50,37 @@ public partial class FastQueryShowCommand : ICommand
         await console.Output.WriteLineAsync($"Updated:     {entry.UpdatedAt:yyyy-MM-dd HH:mm:ss}");
         await console.Output.WriteLineAsync("SQL:");
         await console.Output.WriteLineAsync(entry.SqlContent);
+
+        // 输出示例命令
+        await console.Output.WriteLineAsync();
+        await console.Output.WriteLineAsync("示例命令:");
+        var exampleCmd = BuildExampleCommand(entry, placeholders);
+        await console.Output.WriteLineAsync($"  {exampleCmd}");
+    }
+
+    private static string BuildExampleCommand(FastQueryEntry entry, IReadOnlyList<string> placeholders)
+    {
+        var cmd = $"archery fast-query {entry.Name}";
+        if (placeholders.Count > 0)
+        {
+            var paramFlags = string.Join(" ", placeholders.Select(p => $"--param {p}=<value>"));
+            cmd = $"{cmd} {paramFlags}";
+        }
+
+        var outputFlag = entry.DefaultOutputMode switch
+        {
+            OutputMode.Display => "--display",
+            OutputMode.File => "--file",
+            OutputMode.Full => "--full",
+            _ => null
+        };
+
+        if (outputFlag is not null)
+            cmd = $"{cmd} {outputFlag}";
+
+        if (entry.DefaultOutputMode == OutputMode.Display && !string.IsNullOrWhiteSpace(entry.DefaultDisplayTitle))
+            cmd = $"{cmd} --title \"{entry.DefaultDisplayTitle}\"";
+
+        return cmd;
     }
 }

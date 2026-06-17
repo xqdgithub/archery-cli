@@ -32,7 +32,7 @@ public static class FastQueryDefaults
                       and (ifnull(d.database_type,'')='' or ifnull(d.database_type,'')='WRITEABLE')
                     """,
                 LimitNumber = 0,
-                DefaultOutputMode = OutputMode.File,
+                DefaultOutputMode = OutputMode.Full,
                 DefaultDisplayTitle = "酒店所在数据库",
                 CreatedAt = now,
                 UpdatedAt = now
@@ -45,7 +45,7 @@ public static class FastQueryDefaults
                 DbName = "pms_base",
                 SqlContent = "select document_code,source_code from report_document_source where document_code='{{document_code}}'",
                 LimitNumber = 100,
-                DefaultOutputMode = OutputMode.File,
+                DefaultOutputMode = OutputMode.Full,
                 DefaultDisplayTitle = "报表数据源",
                 CreatedAt = now,
                 UpdatedAt = now

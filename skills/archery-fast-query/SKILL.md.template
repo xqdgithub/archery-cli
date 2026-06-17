@@ -1,6 +1,9 @@
 ---
 name: archery-fast-query
-description: Runs saved Archery fast queries ({{QUERY_COUNT}} configured). Use when the task matches a predefined query: {{QUERY_NAMES}}. Commands: archery fast-query run <name>. NOT for ad-hoc SQL (use archery-query).
+description: >
+  Runs saved Archery fast queries ({{QUERY_COUNT}} configured). Use when the task
+  matches a predefined query: {{QUERY_NAMES}}. Commands: archery fast-query run
+  <name> --full. NOT for ad-hoc SQL (use archery-query).
 ---
 
 # Archery 快捷查询 (Fast Query)
