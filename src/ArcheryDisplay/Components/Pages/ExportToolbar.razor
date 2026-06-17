@@ -1,0 +1,75 @@
+﻿@using Archery.Core.Models
+@inject IJSRuntime Js
+@inject MessageService Message
+
+<div class="export-toolbar">
+    <div class="export-group">
+        <span class="group-label">导出</span>
+        <AntDesign.Space>
+            <AntDesign.Button Type="ButtonType.Primary" Size="ButtonSize.Small" Icon="@IconType.Outline.Download" OnClick="@ExportCsv">
+                CSV
+            </AntDesign.Button>
+            <AntDesign.Button Type="ButtonType.Primary" Size="ButtonSize.Small" Icon="@IconType.Outline.Download" OnClick="@ExportJson">
+                JSON
+            </AntDesign.Button>
+            <AntDesign.Button Type="ButtonType.Primary" Size="ButtonSize.Small" Icon="@IconType.Outline.Download" OnClick="@ExportExcel">
+                Excel
+            </AntDesign.Button>
+        </AntDesign.Space>
+    </div>
+
+    <div class="toolbar-divider"></div>
+
+    @* <div class="copy-group">
+        <span class="group-label">复制</span>
+        <AntDesign.Space>
+            <AntDesign.Button Type="ButtonType.Default" Size="ButtonSize.Small" Icon="@IconType.Outline.Copy" OnClick="@CopyTable">
+                复制表格
+            </AntDesign.Button>
+            <AntDesign.Button Type="ButtonType.Default" Size="ButtonSize.Small" Icon="@IconType.Outline.Copy" OnClick="@CopySql">
+                复制SQL
+            </AntDesign.Button>
+        </AntDesign.Space>
+    </div> *@
+</div>
+
+@code {
+    [Parameter] public RenderSession? Session { get; set; }
+
+    private async Task ExportCsv()
+    {
+        await Js.InvokeVoidAsync("downloadFile", $"/api/export/{Session?.SessionId}/csv", $"{Session?.Title ?? "data"}.csv");
+        Message.Success("已导出 CSV");
+    }
+
+    private async Task ExportJson()
+    {
+        await Js.InvokeVoidAsync("downloadFile", $"/api/export/{Session?.SessionId}/json", $"{Session?.Title ?? "data"}.json");
+        Message.Success("已导出 JSON");
+    }
+
+    private async Task ExportExcel()
+    {
+        await Js.InvokeVoidAsync("downloadFile", $"/api/export/{Session?.SessionId}/excel", $"{Session?.Title ?? "data"}.xlsx");
+        Message.Success("已导出 Excel");
+    }
+
+    private async Task CopyTable()
+    {
+        if (Session?.Data?.Data == null) return;
+        var rows = Session.GetRowDictionaries();
+        var lines = new List<string>();
+        lines.Add(string.Join("\t", Session.Data.Data.ColumnList));
+        foreach (var row in rows)
+            lines.Add(string.Join("\t", Session.Data.Data.ColumnList.Select(c => row.TryGetValue(c, out var v) && v != null ? v.ToString() ?? "" : "")));
+        await Js.InvokeVoidAsync("copyToClipboard", string.Join("\n", lines));
+        Message.Success("已复制表格");
+    }
+
+    private async Task CopySql()
+    {
+        var sql = Session?.Data?.Data?.FullSql ?? "";
+        await Js.InvokeVoidAsync("copyToClipboard", sql);
+        Message.Success("已复制 SQL");
+    }
+}

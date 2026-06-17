@@ -1,0 +1,14 @@
+﻿@inject SessionManager SessionMgr
+@inject MessageService Message
+
+@code {
+    private void ClearAllSessions()
+    {
+        var sessions = SessionMgr.GetAll();
+        foreach (var session in sessions)
+        {
+            SessionMgr.Delete(session.SessionId);
+        }
+        Message.Success("已清除所有会话");
+    }
+}

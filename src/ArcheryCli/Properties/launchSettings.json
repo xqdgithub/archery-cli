@@ -1,0 +1,12 @@
+{
+  "profiles": {
+    "ArcheryCli": {
+      "commandName": "Project",
+      "launchBrowser": true,
+      "environmentVariables": {
+        "ASPNETCORE_ENVIRONMENT": "Development"
+      },
+      "applicationUrl": "https://localhost:43665;http://localhost:43666"
+    }
+  }
+}

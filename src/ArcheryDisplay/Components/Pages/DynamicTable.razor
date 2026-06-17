@@ -1,0 +1,146 @@
+@if (_rows.Count > 0)
+{
+    <div class="table-container">
+        <div class="table-header" style="display: flex; justify-content: flex-end; margin-bottom: 8px;">
+            <Space>
+                <Button Type="ButtonType.Default" Size="ButtonSize.Small" OnClick="@ExportCsv">
+                    <Icon Type="@IconType.Outline.Download" /> CSV
+                </Button>
+                <Button Type="ButtonType.Default" Size="ButtonSize.Small" OnClick="@ExportJson">
+                    <Icon Type="@IconType.Outline.Download" /> JSON
+                </Button>
+                <Button Type="ButtonType.Default" Size="ButtonSize.Small" OnClick="@ExportExcel">
+                    <Icon Type="@IconType.Outline.Download" /> Excel
+                </Button>
+            </Space>
+        </div>
+        <AntDesign.Table TItem="Dictionary<string, object>"
+                          DataSource="@_rows"
+                          @bind-PageSize="_pageSize"
+                          Total="@_rows.Count"
+                          Size="TableSize.Small"
+                          Bordered
+                          ScrollX="@GetScrollX()"
+                          Style="margin-bottom:12px;">
+            <ChildContent>
+                <AntDesign.PropertyColumn Property="@(c => c["__rowNum__"])"
+                                           Title="#"
+                                           Width="60px"
+                                           Align="ColumnAlign.Center" />
+                @foreach (var col in _columns)
+                {
+                    <AntDesign.PropertyColumn Property="@(c => c[col])"
+                                               Title="@col"
+                                               Width="@GetColumnWidth()"
+                                               Ellipsis>
+                        <AntDesign.Tooltip Title="@context[col]?.ToString()">
+                            <span class="cell-content" @onclick="() => CopyCell(context[col]?.ToString())">
+                                @context[col]
+                            </span>
+                        </AntDesign.Tooltip>
+                    </AntDesign.PropertyColumn>
+                }
+            </ChildContent>
+            <PaginationTemplate>
+                <Pagination Total="context.Total"
+                            PageSize="context.PageSize"
+                            Current="context.PageIndex"
+                            PageSizeOptions="@(new[] { 20, 50, 100, 500 })"
+                            ShowSizeChanger
+                            ShowTotal="ShowTotalTemplate"
+                            OnChange="context.HandlePageChange" />
+            </PaginationTemplate>
+        </AntDesign.Table>
+    </div>
+}
+else
+{
+    <AntDesign.Empty Description=@("暂无数据") Style="margin-bottom:12px;" />
+}
+
+@code {
+    [Parameter] public RenderSession? Session { get; set; }
+
+    [Inject] private IJSRuntime JS { get; set; } = default!;
+    [Inject] private MessageService Message { get; set; } = default!;
+
+    private int _pageSize = 20;
+    private List<Dictionary<string, object>> _rows = [];
+    private List<string> _columns = [];
+
+    private RenderFragment<PaginationTotalContext> ShowTotalTemplate => ctx => builder =>
+    {
+        builder.AddContent(0, $"共 {ctx.Total} 条");
+    };
+
+    protected override void OnParametersSet()
+    {
+        if (Session?.Data?.Data?.ColumnList is null || Session?.Data?.Data?.Rows is null)
+        {
+            _rows = [];
+            _columns = [];
+            return;
+        }
+
+        _columns = Session.Data.Data.ColumnList;
+
+        _rows = Session.GetRowDictionaries()
+            .Select((row, index) =>
+            {
+                var newRow = row.ToDictionary(kv => kv.Key, kv => kv.Value ?? "");
+                newRow["__rowNum__"] = index + 1;
+                return newRow;
+            })
+            .ToList();
+    }
+
+    private string GetScrollX()
+    {
+        var totalWidth = 60 + (_columns.Count * GetColumnWidthValue());
+        return $"{totalWidth}px";
+    }
+
+    private string GetColumnWidth() => $"{GetColumnWidthValue()}px";
+
+    private int GetColumnWidthValue() => _columns.Count switch
+    {
+        <= 4 => 250,
+        <= 8 => 180,
+        _ => 150
+    };
+
+    private async Task CopyCell(string? content)
+    {
+        if (string.IsNullOrEmpty(content)) return;
+
+        try
+        {
+            await JS.InvokeVoidAsync("copyCellContent", content);
+            Message.Success("已复制");
+        }
+        catch
+        {
+            Message.Error("复制失败");
+        }
+    }
+
+    // === 导出功能 ===
+
+    private async Task ExportCsv()
+    {
+        await JS.InvokeVoidAsync("downloadFile", $"/api/export/{Session?.SessionId}/csv", $"{Session?.Title ?? "data"}.csv");
+        Message.Success("已导出 CSV");
+    }
+
+    private async Task ExportJson()
+    {
+        await JS.InvokeVoidAsync("downloadFile", $"/api/export/{Session?.SessionId}/json", $"{Session?.Title ?? "data"}.json");
+        Message.Success("已导出 JSON");
+    }
+
+    private async Task ExportExcel()
+    {
+        await JS.InvokeVoidAsync("downloadFile", $"/api/export/{Session?.SessionId}/excel", $"{Session?.Title ?? "data"}.xlsx");
+        Message.Success("已导出 Excel");
+    }
+}

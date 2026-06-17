@@ -1,0 +1,52 @@
+---
+name: archery-fast-query
+description: Runs saved Archery fast queries ({{QUERY_COUNT}} configured). Use when the task matches a predefined query: {{QUERY_NAMES}}. Commands: archery fast-query run <name>. NOT for ad-hoc SQL (use archery-query).
+---
+
+# Archery 快捷查询 (Fast Query)
+
+> 本 skill 由 `archery init` 根据本机 `fast-queries.json` 动态生成（{{GENERATED_AT}}）。
+
+## 何时使用
+
+- 用户意图匹配已保存的快捷查询名称或描述
+- 需要一键执行预置 SQL（含占位符 `--param`）
+- 已知查询名，无需手写完整 `archery query` 参数
+
+**不要使用本 Skill：**
+
+- 任意临时 SQL → `archery-query`
+- 报表 XML / 元数据 → `archery-report-query`
+- 告警总览 → `archery-alert`
+
+## 命令速查
+
+```bash
+# 执行（推荐）
+archery fast-query run <name> [--param key=value] [--full|--file|--display]
+
+# 简写
+archery fast-query <name> [--param key=value]
+
+# 管理
+archery fast-query ls
+archery fast-query show <name>
+```
+
+## 快捷查询目录
+
+详见 [reference/catalog.md](reference/catalog.md)（按本机配置生成）。
+
+## 占位符
+
+SQL 中 `{{varName}}` 需在执行时传入：
+
+```bash
+archery fast-query my-query --param varName=value
+```
+
+## 参考
+
+- [reference/commands.md](reference/commands.md)
+- [reference/output-formats.md](reference/output-formats.md)
+- [reference/errors.md](reference/errors.md)

@@ -1,0 +1,11 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/Archery.Core/Archery.Core.csproj" />
+    <Project Path="src/ArcheryCli/ArcheryCli.csproj" />
+    <Project Path="src/ArcheryDisplay/ArcheryDisplay.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/Archery.Core.Tests/Archery.Core.Tests.csproj" />
+    <Project Path="tests/ArcheryCli.Tests/ArcheryCli.Tests.csproj" />
+  </Folder>
+</Solution>

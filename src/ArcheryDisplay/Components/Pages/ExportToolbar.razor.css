@@ -1,0 +1,38 @@
+.export-toolbar {
+    display: flex;
+    align-items: center;
+    gap: var(--spacing-md);
+    padding: var(--spacing-sm) 0;
+    margin-bottom: var(--spacing-sm);
+}
+
+.export-group,
+.copy-group {
+    display: flex;
+    align-items: center;
+    gap: var(--spacing-sm);
+}
+
+.group-label {
+    font-size: var(--font-size-xs);
+    color: var(--color-text-secondary);
+    font-weight: var(--font-weight-medium);
+}
+
+.toolbar-divider {
+    width: 1px;
+    height: 24px;
+    background-color: var(--color-border-light);
+}
+
+/* --- 移动端响应式 --- */
+@media (max-width: 768px) {
+    .export-toolbar {
+        flex-wrap: wrap;
+        gap: var(--spacing-sm);
+    }
+
+    .toolbar-divider {
+        display: none;
+    }
+}

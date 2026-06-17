@@ -1,0 +1,5 @@
+# 快捷查询目录
+
+> 共 {{QUERY_COUNT}} 条 | 生成时间 {{GENERATED_AT}}
+
+{{CATALOG_BODY}}

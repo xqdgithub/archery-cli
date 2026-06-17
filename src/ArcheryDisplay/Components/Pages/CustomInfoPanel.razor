@@ -1,0 +1,22 @@
+@using Archery.Core.Models
+
+@if (CustomInfo?.Any() == true)
+{
+    <div class="custom-info-panel">
+        <AntDesign.Descriptions Title="自定义信息"
+                                  Column="3"
+                                  Size="DescriptionsSize.Small"
+                                  Bordered="true">
+            @foreach (var kv in CustomInfo)
+            {
+                <AntDesign.DescriptionsItem Title="@kv.Key">
+                    @kv.Value
+                </AntDesign.DescriptionsItem>
+            }
+        </AntDesign.Descriptions>
+    </div>
+}
+
+@code {
+    [Parameter] public Dictionary<string, string>? CustomInfo { get; set; }
+}

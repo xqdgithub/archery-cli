@@ -1,0 +1,260 @@
+﻿@page "/"
+@page "/display"
+@page "/display/{SessionId}"
+@rendermode InteractiveServer
+@using Microsoft.AspNetCore.SignalR.Client
+@using Archery.Core.Models
+@using ArcheryDisplay.Services
+@inject SessionManager SessionMgr
+@inject NavigationManager Nav
+@inject IJSRuntime JS
+@inject MessageService Message
+@implements IAsyncDisposable
+
+<div class="home-layout">
+    @* 主内容区 *@
+    <div class="home-content">
+        @if (_sessions.Count == 0)
+        {
+            <div class="empty-state">
+                <div class="empty-icon">📊</div>
+                <h2 class="empty-title">暂无查询结果</h2>
+                <p class="empty-description">使用 CLI 命令推送数据到 Display 服务</p>
+                <div class="empty-example">
+                    <code>archery query --display --sql "SELECT * FROM table"</code>
+                </div>
+            </div>
+        }
+        else
+        {
+            <div class="tabs-container">
+                <AntDesign.Tabs ActiveKey="@_activeKey"
+                                OnChange="@OnTabChange">
+                    @foreach (var session in _sessions)
+                    {
+                        <AntDesign.TabPane Key="@session.SessionId">
+                            <TabTemplate>
+                                @GetTabTitle(session)
+                            </TabTemplate>
+                            <ChildContent>
+                                <div class="tab-content">
+                                    <DynamicTable Session="session" />
+                                    <Divider/>
+                                    <QueryInfoPanel Session="session" />
+                                    <CustomInfoPanel CustomInfo="session.CustomInfo" />
+                                </div>
+                            </ChildContent>
+                        </AntDesign.TabPane>
+                    }
+                </AntDesign.Tabs>
+            </div>
+        }
+    </div>
+</div>
+
+<div id="shortcut-help-modal" class="shortcut-help-modal" style="display:none;">
+    <div class="shortcut-help-content">
+        <h3>键盘快捷键</h3>
+        <div class="shortcut-list">
+            <div class="shortcut-item">
+                <kbd>Ctrl</kbd> + <kbd>Shift</kbd> + <kbd>C</kbd>
+                <span>复制整个表格</span>
+            </div>
+            <div class="shortcut-item">
+                <kbd>Ctrl</kbd> + <kbd>Shift</kbd> + <kbd>S</kbd>
+                <span>复制当前SQL</span>
+            </div>
+            <div class="shortcut-item">
+                <kbd>Ctrl</kbd> + <kbd>Tab</kbd>
+                <span>下一个Tab</span>
+            </div>
+            <div class="shortcut-item">
+                <kbd>Ctrl</kbd> + <kbd>Shift</kbd> + <kbd>Tab</kbd>
+                <span>上一个Tab</span>
+            </div>
+            <div class="shortcut-item">
+                <kbd>1</kbd> - <kbd>9</kbd>
+                <span>快速切换到第N个Tab</span>
+            </div>
+            <div class="shortcut-item">
+                <kbd>?</kbd>
+                <span>显示此帮助</span>
+            </div>
+            <div class="shortcut-item">
+                <kbd>Esc</kbd>
+                <span>关闭帮助</span>
+            </div>
+        </div>
+    </div>
+</div>
+
+@code {
+    [Parameter]
+    public string? SessionId { get; set; }
+
+    private List<RenderSession> _sessions = [];
+    private string? _activeKey;
+    private HubConnection? _hubConnection;
+    private DotNetObjectReference<Home>? _dotNetRef;
+
+    protected override void OnInitialized()
+    {
+        _sessions = SessionMgr.GetAll();
+        _activeKey = SessionId ?? (_sessions.Count > 0 ? _sessions[0].SessionId : null);
+        _ = ConnectAndStartAsync();
+    }
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (firstRender)
+        {
+            _dotNetRef = DotNetObjectReference.Create(this);
+            await JS.InvokeVoidAsync("registerKeyboardShortcuts", _dotNetRef);
+        }
+    }
+
+    private RenderFragment GetTabTitle(RenderSession session) => builder =>
+    {
+        builder.OpenElement(0, "span");
+        builder.AddAttribute(1, "class", "tab-title");
+        builder.AddContent(2, session.Title);
+        builder.CloseElement();
+
+        var rowCount = session.Data?.Data?.AffectedRows ?? 0;
+        if (rowCount > 0)
+        {
+            builder.OpenElement(3, "span");
+            builder.AddAttribute(4, "class", "tab-badge");
+            builder.AddContent(5, rowCount);
+            builder.CloseElement();
+        }
+    };
+
+    private async Task ConnectAndStartAsync()
+    {
+        try
+        {
+            _hubConnection = new HubConnectionBuilder()
+                .WithUrl(Nav.ToAbsoluteUri("/hubs/display"))
+                .WithAutomaticReconnect(new RetryPolicy())
+                .Build();
+
+            _hubConnection.On<string, string>("OnSessionCreated", async (id, title) => { Refresh(); await InvokeAsync(StateHasChanged); });
+            _hubConnection.On<string>("OnSessionUpdated", async (id) => { Refresh(); await InvokeAsync(StateHasChanged); });
+            _hubConnection.On<string>("OnSessionDeleted", async (id) => { Refresh(); await InvokeAsync(StateHasChanged); });
+
+            _hubConnection.Reconnecting += (ex) => Task.CompletedTask;
+            _hubConnection.Reconnected += async (connectionId) =>
+            {
+                Refresh();
+                await InvokeAsync(StateHasChanged);
+            };
+
+            await _hubConnection.StartAsync();
+        }
+        catch
+        {
+            // SignalR 连接失败，页面仍可使用
+        }
+    }
+
+    private void Refresh()
+    {
+        _sessions = SessionMgr.GetAll();
+        if (_activeKey == null && _sessions.Count > 0)
+            _activeKey = SessionId ?? _sessions[0].SessionId;
+    }
+
+    private void OnTabChange(string key)
+    {
+        if (_activeKey != key)
+        {
+            _activeKey = key;
+            // Update URL to match the active tab
+            Nav.NavigateTo($"/display/{key}", forceLoad: false);
+        }
+    }
+
+    [JSInvokable]
+    public async Task CopyTableShortcut()
+    {
+        var session = _sessions.FirstOrDefault(s => s.SessionId == _activeKey);
+        if (session?.Data?.Data?.ColumnList != null)
+        {
+            var columns = session.Data.Data.ColumnList;
+            var rows = session.GetRowDictionaries();
+            var lines = new List<string>();
+            lines.Add(string.Join("\t", columns));
+            foreach (var row in rows)
+                lines.Add(string.Join("\t", columns.Select(c => row.TryGetValue(c, out var v) && v != null ? v.ToString() ?? "" : "")));
+            await JS.InvokeVoidAsync("copyToClipboard", string.Join("\n", lines));
+        }
+    }
+
+    [JSInvokable]
+    public async Task CopySqlShortcut()
+    {
+        var session = _sessions.FirstOrDefault(s => s.SessionId == _activeKey);
+        if (session?.Data?.Data?.FullSql != null)
+        {
+            await JS.InvokeVoidAsync("copyToClipboard", session.Data.Data.FullSql);
+        }
+    }
+
+    [JSInvokable]
+    public void NextTabShortcut()
+    {
+        var currentIndex = _sessions.FindIndex(s => s.SessionId == _activeKey);
+        if (currentIndex >= 0 && currentIndex < _sessions.Count - 1)
+        {
+            _activeKey = _sessions[currentIndex + 1].SessionId;
+            StateHasChanged();
+        }
+    }
+
+    [JSInvokable]
+    public void PrevTabShortcut()
+    {
+        var currentIndex = _sessions.FindIndex(s => s.SessionId == _activeKey);
+        if (currentIndex > 0)
+        {
+            _activeKey = _sessions[currentIndex - 1].SessionId;
+            StateHasChanged();
+        }
+    }
+
+    [JSInvokable]
+    public void SwitchTabShortcut(int tabIndex)
+    {
+        if (tabIndex > 0 && tabIndex <= _sessions.Count)
+        {
+            _activeKey = _sessions[tabIndex - 1].SessionId;
+            StateHasChanged();
+        }
+    }
+
+    public async ValueTask DisposeAsync()
+    {
+        _dotNetRef?.Dispose();
+        if (_hubConnection is not null)
+        {
+            await _hubConnection.DisposeAsync();
+            _hubConnection = null;
+        }
+    }
+
+    private sealed class RetryPolicy : IRetryPolicy
+    {
+        public TimeSpan? NextRetryDelay(RetryContext retryContext)
+        {
+            return retryContext.PreviousRetryCount switch
+            {
+                0 => TimeSpan.FromSeconds(1),
+                1 => TimeSpan.FromSeconds(2),
+                2 => TimeSpan.FromSeconds(5),
+                3 => TimeSpan.FromSeconds(10),
+                _ => TimeSpan.FromSeconds(30),
+            };
+        }
+    }
+}

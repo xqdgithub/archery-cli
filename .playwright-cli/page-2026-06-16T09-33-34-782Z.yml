@@ -1,0 +1,18 @@
+- generic [ref=e2]:
+  - generic [ref=e3]:
+    - generic [ref=e4]: 🎯 Archery Display
+    - generic [ref=e5]:
+      - generic [ref=e6]: 📊 0 会话
+      - button "🗑️" [ref=e7]
+  - main [ref=e8]:
+    - generic [ref=e9]:
+      - complementary [ref=e10]:
+        - generic [ref=e11]:
+          - text: 会话列表
+          - button "←" [ref=e12]
+        - textbox "搜索会话..." [ref=e14]
+      - generic [ref=e16]:
+        - generic [ref=e17]: 📊
+        - heading "暂无查询结果" [level=2] [ref=e18]
+        - paragraph [ref=e19]: 使用 CLI 命令推送数据到 Display 服务
+        - code [ref=e21]: archery query --display --sql "SELECT * FROM table"

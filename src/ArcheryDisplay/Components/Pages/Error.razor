@@ -1,0 +1,32 @@
+﻿@page "/Error"
+@using System.Diagnostics
+
+<PageTitle>发生错误</PageTitle>
+
+<div class="error-page">
+    <div class="error-icon">⚠️</div>
+    <h1 class="error-title">发生错误</h1>
+    <p class="error-description">处理您的请求时出现了问题。</p>
+
+    @if (ShowRequestId)
+    {
+        <div class="error-details">
+            <strong>请求 ID:</strong> <code>@RequestId</code>
+        </div>
+    }
+
+    <div class="error-actions">
+        <a href="/" class="btn-primary">返回首页</a>
+    </div>
+</div>
+
+@code {
+    [CascadingParameter]
+    private HttpContext? HttpContext { get; set; }
+
+    private string? RequestId { get; set; }
+    private bool ShowRequestId => !string.IsNullOrEmpty(RequestId);
+
+    protected override void OnInitialized() =>
+        RequestId = Activity.Current?.Id ?? HttpContext?.TraceIdentifier;
+}

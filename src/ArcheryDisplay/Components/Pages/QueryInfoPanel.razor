@@ -1,0 +1,66 @@
+﻿@using Archery.Core.Models
+@inject IJSRuntime JS
+@inject MessageService Message
+
+<div class="query-info-panel">
+    <AntDesign.Descriptions Title="查询信息"
+                              Column="3"
+                              Size="DescriptionsSize.Small"
+                              Bordered="true">
+        <AntDesign.DescriptionsItem Title="实例">
+            @Session?.Context?.InstanceName
+        </AntDesign.DescriptionsItem>
+        <AntDesign.DescriptionsItem Title="数据库">
+            @Session?.Context?.DbName
+        </AntDesign.DescriptionsItem>
+        <AntDesign.DescriptionsItem Title="模式">
+            @(Session?.Context?.SchemaName ?? "(空)")
+        </AntDesign.DescriptionsItem>
+        <AntDesign.DescriptionsItem Title="表">
+            @(Session?.Context?.TableName ?? "(空)")
+        </AntDesign.DescriptionsItem>
+        <AntDesign.DescriptionsItem Title="耗时">
+            @Session?.Data?.Data?.QueryTime 秒
+        </AntDesign.DescriptionsItem>
+        <AntDesign.DescriptionsItem Title="行数">
+            @Session?.Data?.Data?.AffectedRows 行
+        </AntDesign.DescriptionsItem>
+        <AntDesign.DescriptionsItem Title="来源">
+            @Session?.Context?.Source
+        </AntDesign.DescriptionsItem>
+        <AntDesign.DescriptionsItem Title="时间">
+            @(Session?.Context != null ? Session.Context.QueryTimestamp.ToString("yyyy-MM-dd HH:mm:ss") : "")
+        </AntDesign.DescriptionsItem>
+        <AntDesign.DescriptionsItem Title="SQL" Span="3">
+            <div class="sql-content">
+                <pre class="sql-code">@Session?.Data?.Data?.FullSql</pre>
+                <AntDesign.Button Type="ButtonType.Text"
+                                  Size="ButtonSize.Small"
+                                  Icon="@IconType.Outline.Copy"
+                                  OnClick="CopySql">
+                    复制
+                </AntDesign.Button>
+            </div>
+        </AntDesign.DescriptionsItem>
+    </AntDesign.Descriptions>
+</div>
+
+@code {
+    [Parameter] public RenderSession? Session { get; set; }
+
+    private async Task CopySql()
+    {
+        var sql = Session?.Data?.Data?.FullSql ?? "";
+        if (string.IsNullOrEmpty(sql)) return;
+
+        try
+        {
+            await JS.InvokeVoidAsync("copyToClipboard", sql);
+            Message.Success("已复制 SQL");
+        }
+        catch
+        {
+            Message.Error("复制失败");
+        }
+    }
+}
