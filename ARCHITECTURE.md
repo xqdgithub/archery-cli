@@ -1140,6 +1140,8 @@ public class McpServerHost
 
 ### 10.3 MCP 工具定义
 
+完整工具列表与参数见 [docs/mcp-tools.md](docs/mcp-tools.md)。
+
 ```json
 {
   "tools": [
@@ -1174,6 +1176,43 @@ public class McpServerHost
         "title": { "type": "string", "description": "Tab 标题" },
         "customInfo": { "type": "object", "description": "自定义额外信息" }
       }
+    },
+    {
+      "name": "getInstances",
+      "description": "列出缓存中的实例",
+      "inputSchema": {
+        "dbType": { "type": "string", "description": "按引擎过滤（mysql/tidb 等），省略=全部" }
+      }
+    },
+    {
+      "name": "getDatabases",
+      "description": "列出实例下的库",
+      "inputSchema": {
+        "instanceName": { "type": "string", "description": "实例名称" }
+      }
+    },
+    {
+      "name": "findInstancesByDb",
+      "description": "按库名精确反查实例",
+      "inputSchema": {
+        "dbName": { "type": "string", "description": "完整库名" }
+      }
+    },
+    {
+      "name": "searchDatabases",
+      "description": "搜索数据库（模糊/正则，含实例信息）。过滤依据 catalog 的 DbType/InstanceType 字段。",
+      "inputSchema": {
+        "pattern": { "type": "string", "description": "搜索模式" },
+        "regex": { "type": "boolean", "default": false },
+        "dbType": { "type": "string", "default": "mysql", "description": "数据库引擎，all=不过滤" },
+        "type": { "type": "string", "default": "slave", "description": "实例角色 slave/master/RO/RW，all=不过滤" },
+        "instanceName": { "type": "string", "description": "限定单个实例" }
+      }
+    },
+    {
+      "name": "refreshInstanceCatalog",
+      "description": "全量刷新实例/库缓存",
+      "inputSchema": {}
     }
   ]
 }

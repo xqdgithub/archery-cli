@@ -8,7 +8,12 @@ public static class SkillPathHelper
         "archery-query",
         "archery-fast-query",
         "archery-alert",
-        "archery-display"
+        "archery-display",
+        "archery-instance",
+        "archery-table-schema",
+        "archery-database-search",
+        "archery-workflow",
+        "archery-sql-audit"
     ];
 
     /// <summary>

@@ -23,5 +23,8 @@ public partial class ConfigGetCommand : ICommand
         await console.Output.WriteLineAsync("DefaultInstance:   " + config.DefaultInstance);
         await console.Output.WriteLineAsync("DefaultDb:         " + config.DefaultDb);
         await console.Output.WriteLineAsync("DefaultOutputMode: " + config.DefaultOutputMode);
+        await console.Output.WriteLineAsync("InstanceInclude:   " + string.Join(", ", config.InstanceIncludeList));
+        await console.Output.WriteLineAsync("InstanceExclude:   " + string.Join(", ", config.InstanceExcludeList));
+        await console.Output.WriteLineAsync("CatalogCacheTtlDays: " + config.CatalogCacheTtlDays);
     }
 }

@@ -12,6 +12,10 @@ description: Executes SQL queries against Archery instances via CLI. Use when th
 
 **优先使用 `archery-fast-query`：** 若任务匹配本机已配置的快捷查询（见 `archery init` 部署的 catalog），优先 `archery fast-query run <name>`。
 
+**不知道实例名或库名片段时：** 先用 `archery-database-search`（模糊/正则，默认 `mysql` + `slave`）或 `archery-instance`（精确 `instance find`），再执行 query。
+
+**查看表结构（列名/类型）：** 用 `archery-table-schema`（`instance table-schema`，实例可省略），不必手写 DESCRIBE。
+
 **不要使用本 Skill：**
 
 - 报表 XML、`report_document`、`report_document_source`、报表元数据 → `archery-report-query`
@@ -21,6 +25,9 @@ description: Executes SQL queries against Archery instances via CLI. Use when th
 ## 命令速查
 
 ```bash
+# 省略 --instance（库名在缓存中唯一匹配时，需先 instance refresh）
+archery query --db <库> --sql "<SQL>" --full
+
 # 完整 JSON 输出到 stdout
 archery query --instance <实例> --db <库> --sql "<SQL>" --full
 
@@ -35,7 +42,7 @@ archery query --instance <实例> --db <库> --sql "<SQL>" --display --title "�
 
 | 参数 | 说明 |
 |------|------|
-| `--instance` | Archery 实例名 |
+| `--instance` | Archery 实例名（可省略，按 `--db` 从缓存解析） |
 | `--db` | 数据库名 |
 | `--sql` | SQL 内容 |
 

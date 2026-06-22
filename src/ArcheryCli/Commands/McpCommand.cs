@@ -7,6 +7,7 @@ using Archery.Core.Config;
 using Archery.Core.Query;
 using Archery.Core.Result;
 using Archery.Core.Display;
+using ArcheryCli.Services;
 using Archery.Core.Models;
 
 namespace ArcheryCli.Commands;
@@ -18,6 +19,7 @@ public partial class McpCommand : ICommand
     public required ArcheryQueryService QueryService { get; set; }
     public required ResultService ResultService { get; set; }
     public required DisplayClient DisplayClient { get; set; }
+    public required McpToolHandler McpToolHandler { get; set; }
 
     // 紧凑 + 中文不编码（MCP 响应减少 token）
     private static readonly JsonSerializerOptions CompactJsonOpts = new()
@@ -107,66 +109,13 @@ public partial class McpCommand : ICommand
                 return null; // 无需响应
 
             case "tools/list":
-                return JsonRpcResult(id, new { tools = new[] {
-                    new { name = "archeryQuery", description = "执行 SQL 查询。配置通过 archery config set 持久化存储。默认返回结果文件路径。", inputSchema = new {
-                        type = "object",
-                        properties = new Dictionary<string, object> {
-                            ["instanceName"] = new { type = "string", description = "实例名称" },
-                            ["dbName"] = new { type = "string", description = "数据库名" },
-                            ["sqlContent"] = new { type = "string", description = "SQL 内容" },
-                            ["schemaName"] = new { type = "string", @default = "" },
-                            ["tableName"] = new { type = "string", @default = "" },
-                            ["limitNumber"] = new { type = "integer", @default = 100, minimum = 1, maximum = 10000 },
-                            ["outputMode"] = new { type = "string", @enum = new[] { "full", "file" }, @default = "file", description = "输出模式" }
-                        },
-                        required = new[] { "instanceName", "dbName", "sqlContent" }
-                    }},
-                    new { name = "queryAlertByTimeRange", description = "查询告警总览", inputSchema = new {
-                        type = "object",
-                        properties = new Dictionary<string, object> {
-                            ["timeStart"] = new { type = "string", description = "开始时间 (yyyy-MM-dd HH:mm:ss)" },
-                            ["timeEnd"] = new { type = "string", description = "结束时间 (yyyy-MM-dd HH:mm:ss)" },
-                            ["outputMode"] = new { type = "string", @enum = new[] { "full", "file" }, @default = "file" }
-                        },
-                        required = new[] { "timeStart", "timeEnd" }
-                    }},
-                    new { name = "archeryDisplay", description = "将查询结果推送至 Display 服务渲染为交互式表格", inputSchema = new {
-                        type = "object",
-                        properties = new Dictionary<string, object> {
-                            ["filePath"] = new { type = "string", description = "结果文件路径" },
-                            ["sessionId"] = new { type = "string", description = "可选，更新已有 Tab" },
-                            ["title"] = new { type = "string", description = "Tab 标题" },
-                            ["customInfo"] = new { type = "object", description = "自定义额外信息 (key-value)" }
-                        },
-                        required = new[] { "filePath" }
-                    }}
-                }});
+                return JsonRpcResult(id, new { tools = BuildToolList() });
 
             case "tools/call":
                 var toolName = root.GetProperty("params").GetProperty("name").GetString();
                 var args = root.GetProperty("params").GetProperty("arguments");
-                QueryResponse? queryResult = null;
 
-                if (toolName == "archeryQuery")
-                {
-                    var qp = new QueryParams
-                    {
-                        InstanceName = args.GetProperty("instanceName").GetString() ?? "",
-                        DbName = args.GetProperty("dbName").GetString() ?? "",
-                        SqlContent = args.GetProperty("sqlContent").GetString() ?? "",
-                        SchemaName = args.TryGetProperty("schemaName", out var sn) ? sn.GetString() ?? "" : "",
-                        TableName = args.TryGetProperty("tableName", out var tn) ? tn.GetString() ?? "" : "",
-                        LimitNumber = args.TryGetProperty("limitNumber", out var ln) && ln.TryGetInt32(out var n) ? n : 100
-                    };
-                    queryResult = await QueryService.QueryAsync(qp, config.Username, password);
-                }
-                else if (toolName == "queryAlertByTimeRange")
-                {
-                    var ts = args.GetProperty("timeStart").GetString() ?? "";
-                    var te = args.GetProperty("timeEnd").GetString() ?? "";
-                    queryResult = await QueryService.QueryAlertAsync(ts, te, config.Username, password);
-                }
-                else if (toolName == "archeryDisplay")
+                if (toolName == "archeryDisplay")
                 {
                     var filePath = args.GetProperty("filePath").GetString() ?? "";
                     var readResult = await ResultService.ReadResultAsync(filePath);
@@ -195,18 +144,45 @@ public partial class McpCommand : ICommand
                     return JsonRpcResult(id, new { content = new[] { new { type = "text", text = displayJson } } });
                 }
 
-                if (queryResult is not null)
-                {
-                    var filePath = await ResultService.SaveResultAsync(queryResult);
-                    var json = JsonSerializer.Serialize(new { filePath, data = queryResult }, CompactJsonOpts);
-                    return JsonRpcResult(id, new { content = new[] { new { type = "text", text = json } } });
-                }
-                return JsonRpcError(id, -32602, $"未知工具: {toolName}");
+                var toolResult = await McpToolHandler.HandleToolCallAsync(toolName ?? "", args, config, password);
+                if (toolResult is null)
+                    return JsonRpcError(id, -32602, $"未知工具: {toolName}");
+
+                return JsonRpcResult(id, new { content = new[] { new { type = "text", text = toolResult } } });
 
             default:
                 return JsonRpcError(id, -32601, $"Method not found: {method}");
         }
     }
+
+    private static object[] BuildToolList() =>
+    [
+        Tool("archeryQuery", "执行 SQL 查询", new { instanceName = Str("实例名称(可省略，按 dbName 从缓存解析)"), dbName = Str("数据库名"), sqlContent = Str("SQL"), limitNumber = Int(100) }, ["dbName", "sqlContent"]),
+        Tool("queryAlertByTimeRange", "查询告警总览", new { timeStart = Str("开始时间"), timeEnd = Str("结束时间") }, ["timeStart", "timeEnd"]),
+        Tool("getInstances", "列出缓存中的实例", new { dbType = Str("数据库类型过滤") }, []),
+        Tool("getDatabases", "列出实例下的库", new { instanceName = Str("实例名称") }, ["instanceName"]),
+        Tool("getTables", "列出实例下数据库的表", new { instanceName = Str("实例名称(可省略，按 dbName 从缓存解析)"), dbName = Str("数据库名"), schemaName = Str("Schema"), resourceType = new { type = "string", @default = "table" } }, ["dbName"]),
+        Tool("getTableSchema", "查看表结构", new { instanceName = Str("实例名称(可省略，按 dbName 从缓存解析)"), dbName = Str("数据库名"), tableName = Str("表名"), schemaName = Str("Schema") }, ["dbName", "tableName"]),
+        Tool("findInstancesByDb", "按库名反查实例", new { dbName = Str("数据库名") }, ["dbName"]),
+        Tool("searchDatabases", "搜索数据库（模糊/正则）", new { pattern = Str("搜索模式"), regex = new { type = "boolean", @default = false }, dbType = new { type = "string", @default = "mysql", description = "数据库引擎，all=不过滤" }, type = new { type = "string", @default = "slave", description = "实例角色 slave/master/RO/RW，all=不过滤" }, instanceName = Str("限定实例") }, ["pattern"]),
+        Tool("refreshInstanceCatalog", "刷新实例/库缓存", new { }, []),
+        Tool("getQueryHistory", "查询历史", new { instanceName = Str("实例"), dbName = Str("库"), limit = Int(50) }, []),
+        Tool("sqlCheck", "SQL 语法检查", new { sqlContent = Str("SQL"), instanceName = Str("实例"), dbName = Str("库") }, ["sqlContent", "instanceName"]),
+        Tool("sqlReview", "提交 SQL 审核", new { sqlContent = Str("SQL"), instanceName = Str("实例"), dbName = Str("库"), workflowName = Str("工单名") }, ["sqlContent", "instanceName", "dbName"]),
+        Tool("getResourceGroups", "列出资源组", new { }, []),
+        Tool("getGroupInstances", "列出资源组实例", new { groupName = Str("资源组") }, ["groupName"]),
+        Tool("checkSql", "工单 SQL 检查", new { groupName = Str("资源组"), instanceName = Str("实例"), dbName = Str("库"), sqlContent = Str("SQL") }, ["groupName", "instanceName", "dbName", "sqlContent"]),
+        Tool("submitWorkflow", "提交 SQL 工单", new { workflowName = Str("名称"), groupName = Str("资源组"), instanceName = Str("实例"), dbName = Str("库"), sqlContent = Str("SQL"), isBackup = new { type = "boolean", @default = true }, demandUrl = Str("需求链接") }, ["workflowName", "groupName", "instanceName", "dbName", "sqlContent"]),
+        Tool("getWorkflowList", "列出工单", new { status = Str("状态"), startDate = Str("开始日期"), endDate = Str("结束日期"), limit = Int(50) }, []),
+        Tool("getWorkflowDetail", "工单详情", new { workflowId = Int(0) }, ["workflowId"]),
+        Tool("archeryDisplay", "推送 Display", new { filePath = Str("结果文件路径"), sessionId = Str("SessionId"), title = Str("标题") }, ["filePath"])
+    ];
+
+    private static object Tool(string name, string desc, object properties, string[] required)
+        => new { name, description = desc, inputSchema = new { type = "object", properties, required } };
+
+    private static object Str(string description) => new { type = "string", description };
+    private static object Int(int defaultValue) => new { type = "integer", @default = defaultValue };
 
     private static string JsonRpcResult(JsonElement? id, object result)
     {

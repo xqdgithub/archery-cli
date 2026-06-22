@@ -43,11 +43,11 @@ public class SkillInstallerTests : IDisposable
             var report = _installer.Install("cursor", _workDir, force: false, sourceDirectory: _sourceDir);
 
             // Assert
-            Assert.Equal(5, report.InstalledCount);
+            Assert.Equal(10, report.InstalledCount);
             Assert.Equal(0, report.SkippedCount);
             Assert.True(File.Exists(Path.Combine(_workDir, ".cursor", "skills", "archery-query", "SKILL.md")));
             var generatedSkill = File.ReadAllText(Path.Combine(_workDir, ".cursor", "skills", "archery-fast-query", "SKILL.md"));
-            Assert.Contains("0", generatedSkill);
+            Assert.Contains("pms-hotel-db", generatedSkill);
             Assert.True(File.Exists(Path.Combine(_workDir, ".cursor", "skills", "archery-fast-query", "reference", "catalog.md")));
         }
         finally
@@ -70,7 +70,7 @@ public class SkillInstallerTests : IDisposable
 
             // Assert
             Assert.Equal(0, report.InstalledCount);
-            Assert.Equal(5, report.SkippedCount);
+            Assert.Equal(10, report.SkippedCount);
         }
         finally
         {
@@ -93,7 +93,7 @@ public class SkillInstallerTests : IDisposable
 
             // Assert
             Assert.Equal(0, report.InstalledCount);
-            Assert.Equal(5, report.OverwrittenCount);
+            Assert.Equal(10, report.OverwrittenCount);
             Assert.Contains("archery-query", File.ReadAllText(Path.Combine(_workDir, ".cursor", "skills", "archery-query", "SKILL.md")));
         }
         finally
@@ -140,7 +140,7 @@ public class SkillInstallerTests : IDisposable
             Assert.True(Directory.Exists(Path.Combine(_workDir, ".cursor", "skills", "archery-alert")));
             Assert.True(Directory.Exists(Path.Combine(_workDir, ".opencode", "skills", "archery-alert")));
             Assert.True(Directory.Exists(Path.Combine(_workDir, ".agents", "skills", "archery-alert")));
-            Assert.Equal(15, report.InstalledCount);
+            Assert.Equal(30, report.InstalledCount);
         }
         finally
         {

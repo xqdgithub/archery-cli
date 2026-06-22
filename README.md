@@ -194,6 +194,40 @@ archery fast-query pms-hotel-db --param hotel_code='HK001'
 archery fast-query report-document-source --param document_code=HK023
 ```
 
+### 4.2 实例/库缓存
+
+```bash
+# 配置白名单（仅拉取指定实例及其库）
+archery config set --instance-include "RZ_BJ_OPS_ADMIN,OL_SET_PMS_RO"
+
+# 全量刷新实例/库映射（TTL 7 天）
+archery instance refresh
+
+# 按库反查 + 模糊/正则搜索
+archery instance find --db devops_center
+archery database search devops --table
+archery database search devops --type all --table
+archery database search --pattern "^report_.*" --regex --type all
+
+# 省略实例（库名在缓存中唯一匹配时；多匹配需显式指定）
+archery query --db devops_center --sql "SELECT 1" --full
+
+# 列出表 / 查看表结构（实例同样可省略）
+archery instance tables --db devops_center --table
+archery instance table-schema --db devops_center --table users
+```
+
+### 4.3 SQL 工单（form 优先）
+
+```bash
+archery workflow submit \
+  --name "Add column" \
+  --group TiDB \
+  --instance cepf-tidb \
+  --db cepf_order \
+  --sql "ALTER TABLE orders ADD COLUMN remark VARCHAR(200);"
+```
+
 ### 5. 告警查询
 
 ```bash
@@ -213,7 +247,18 @@ archery mcp
 | `archery config set` | 设置 Archery 连接配置（加密存储） |
 | `archery config get` | 查看当前配置 |
 | `archery config clear` | 清除配置 |
-| `archery query` | 执行 SQL 查询 (--full/--file/--display) |
+| `archery query` | 执行 SQL 查询 (--instance 可省略) |
+| `archery instance refresh` | 全量刷新实例/库缓存 |
+| `archery instance ls` | 列出缓存中的实例 |
+| `archery instance databases` | 列出实例下的库 |
+| `archery instance tables` | 列出库下的表（实时 API；`<instance>` 可省略） |
+| `archery instance table-schema` | 查看表结构（DESCRIBE；`<instance>` 可省略） |
+| `archery instance find` | 按库名反查实例 |
+| `archery database search` | 搜索数据库（模糊/正则；默认 `--db-type mysql --type slave`） |
+| `archery group ls/instances` | 资源组与组内实例 |
+| `archery sql check/review` | SQL 检查/审核 |
+| `archery history ls` | 查询历史 |
+| `archery workflow ls/show/check/submit` | SQL 工单管理 |
 | `archery fast-query` | 快捷查询管理 (ls/add/set/remove/run) |
 | `archery alert` | 查询告警总览 |
 | `archery display` | 将结果文件推送至 Display |
@@ -238,7 +283,12 @@ archery init --force
 
 | Skill | 用途 |
 |-------|------|
-| `archery-config` | 配置凭据 (`config set/get/clear`) |
+| `archery-config` | 配置凭据 (`config set/get/clear`，含实例黑白名单) |
+| `archery-instance` | 实例/库/表列表与精确反查 (`instance`/`group`) |
+| `archery-table-schema` | 表结构查看 (`instance table-schema`) |
+| `archery-database-search` | 数据库模糊/正则搜索 (`database search`) |
+| `archery-workflow` | SQL 工单 (`workflow`) |
+| `archery-sql-audit` | SQL 检查/审核与历史 (`sql`/`history`) |
 | `archery-query` | 通用 SQL 查询 (`query`) |
 | `archery-fast-query` | 快捷查询 (`fast-query`，**init 时动态生成**) |
 | `archery-alert` | 告警总览查询 (`alert`) |
@@ -317,10 +367,70 @@ Cookie 缓存: 内存 25min TTL + 文件持久化重启恢复
 }
 ```
 
-MCP 工具列表:
-- `archeryQuery` — 执行 SQL 查询
-- `queryAlertByTimeRange` — 查询告警总览
-- `archeryDisplay` — 推送结果至 Display 服务
+启动：`archery mcp`（stdio transport）。凭据通过 `archery config set` 持久化，无需在 MCP 配置中传递。
+
+完整 MCP 工具参考见 [docs/mcp-tools.md](docs/mcp-tools.md)。
+
+### MCP 工具列表
+
+| 工具 | 说明 |
+|------|------|
+| `archeryQuery` | 执行 SQL 查询 |
+| `queryAlertByTimeRange` | 查询告警总览 |
+| `archeryDisplay` | 推送结果到 Display |
+| `getInstances` | 列出缓存中的实例 |
+| `getDatabases` | 列出实例下的库 |
+| `getTables` | 列出库下的表（`instanceName` 可省略） |
+| `getTableSchema` | 查看表结构（`instanceName` 可省略） |
+| `findInstancesByDb` | 按库名反查实例 |
+| `searchDatabases` | 搜索数据库（模糊/正则） |
+| `refreshInstanceCatalog` | 刷新实例/库缓存 |
+| `getQueryHistory` | 查询历史 |
+| `sqlCheck` / `sqlReview` | SQL 检查/审核 |
+| `getResourceGroups` / `getGroupInstances` | 资源组与组内实例 |
+| `checkSql` / `submitWorkflow` | 工单检查/提交 |
+| `getWorkflowList` / `getWorkflowDetail` | 工单列表/详情 |
+
+### `searchDatabases` 参数
+
+与 CLI `database search` 对应，过滤依据 catalog 中存储的 `DbType` / `InstanceType` 字段：
+
+| 参数 | 必填 | 默认 | 说明 |
+|------|------|------|------|
+| `pattern` | 是 | - | 搜索模式（模糊子串或正则） |
+| `regex` | 否 | `false` | 是否使用正则 |
+| `dbType` | 否 | `mysql` | 数据库引擎；`all` = 不过滤 |
+| `type` | 否 | `slave` | 实例角色 `slave`/`master`/`RO`/`RW`；`all` = 不过滤 |
+| `instanceName` | 否 | - | 限定单个实例 |
+
+```json
+{
+  "pattern": "devops",
+  "dbType": "mysql",
+  "type": "slave"
+}
+```
+
+响应示例：
+
+```json
+{
+  "success": true,
+  "pattern": "devops",
+  "regex": false,
+  "dbType": "mysql",
+  "type": "slave",
+  "count": 1,
+  "results": [
+    {
+      "database": "devops_backup",
+      "instanceName": "OL_SET_PMS_RO",
+      "dbType": "mysql",
+      "instanceType": "slave"
+    }
+  ]
+}
+```
 
 ## 运行模式对比
 

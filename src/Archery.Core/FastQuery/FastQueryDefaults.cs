@@ -31,7 +31,7 @@ public static class FastQueryDefaults
                     where (h.hotel_code in ({{hotel_code}}) or hotel_name in ({{hotel_code}}))
                       and (ifnull(d.database_type,'')='' or ifnull(d.database_type,'')='WRITEABLE')
                     """,
-                LimitNumber = 0,
+                LimitNumber = 100,
                 DefaultOutputMode = OutputMode.Full,
                 DefaultDisplayTitle = "酒店所在数据库",
                 CreatedAt = now,

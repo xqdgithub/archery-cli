@@ -13,6 +13,7 @@ public class FastQuerySkillGeneratorTests : IDisposable
     public FastQuerySkillGeneratorTests()
     {
         _root = Path.Combine(Path.GetTempPath(), "archery-cli-test", Guid.NewGuid().ToString("N"));
+        Environment.SetEnvironmentVariable("APPDATA", _root);
         _templateDir = Path.Combine(_root, "templates", "archery-fast-query");
         _destDir = Path.Combine(_root, "dest");
         _storePath = Path.Combine(_root, "fast-queries.json");
@@ -25,6 +26,7 @@ public class FastQuerySkillGeneratorTests : IDisposable
 
     public void Dispose()
     {
+        Environment.SetEnvironmentVariable("APPDATA", null);
         if (Directory.Exists(_root))
             Directory.Delete(_root, recursive: true);
     }
@@ -81,5 +83,14 @@ public class FastQuerySkillGeneratorTests : IDisposable
     private sealed class TestFastQueryService(string storePath) : FastQueryService
     {
         public override string GetStoreFilePath() => storePath;
+
+        public override FastQueryStore Load()
+        {
+            if (!File.Exists(storePath))
+                return new FastQueryStore();
+            var json = File.ReadAllText(storePath);
+            return System.Text.Json.JsonSerializer.Deserialize<FastQueryStore>(json,
+                new System.Text.Json.JsonSerializerOptions { PropertyNameCaseInsensitive = true }) ?? new FastQueryStore();
+        }
     }
 }

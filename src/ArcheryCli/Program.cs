@@ -4,6 +4,11 @@ using Archery.Core.FastQuery;
 using Archery.Core.Query;
 using Archery.Core.Result;
 using Archery.Core.Display;
+using Archery.Core.Api;
+using Archery.Core.Instance;
+using Archery.Core.History;
+using Archery.Core.SqlAudit;
+using Archery.Core.Workflow;
 using ArcheryCli.Services;
 using CliFx;
 using Microsoft.Extensions.DependencyInjection;
@@ -20,6 +25,12 @@ public static class Program
         services.AddSingleton<ConfigService>();
         services.AddSingleton<FastQueryService>();
         services.AddSingleton<ArcheryAuthService>();
+        services.AddSingleton<ArcheryApiClient>();
+        services.AddSingleton<ArcheryInstanceService>();
+        services.AddSingleton<InstanceCatalogService>();
+        services.AddSingleton<ArcheryHistoryService>();
+        services.AddSingleton<ArcherySqlAuditService>();
+        services.AddSingleton<ArcheryWorkflowService>();
         services.AddSingleton<ArcheryQueryService>();
         services.AddSingleton<ResultService>();
         services.AddSingleton<DisplayClient>();
@@ -27,6 +38,7 @@ public static class Program
         services.AddSingleton<QueryExecutionService>();
         services.AddSingleton<FastQueryRunService>();
         services.AddSingleton<FastQuerySkillGenerator>();
+        services.AddSingleton<McpToolHandler>();
         var serviceProvider = services.BuildServiceProvider();
 
         foreach (var descriptor in services)

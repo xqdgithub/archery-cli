@@ -37,6 +37,7 @@ public class ArcheryQueryService
 
     private async Task<QueryResponse> ExecuteQueryAsync(QueryParams queryParams, string cookie)
     {
+        var sql = SqlSafetyHelper.PrepareSql(queryParams.SqlContent, queryParams.LimitNumber);
         var url = $"{_authService.BaseUrl}/query/";
         var formData = new Dictionary<string, string>
         {
@@ -44,7 +45,7 @@ public class ArcheryQueryService
             ["db_name"] = queryParams.DbName,
             ["schema_name"] = queryParams.SchemaName,
             ["tb_name"] = queryParams.TableName,
-            ["sql_content"] = queryParams.SqlContent,
+            ["sql_content"] = sql,
             ["limit_num"] = queryParams.LimitNumber.ToString()
         };
 

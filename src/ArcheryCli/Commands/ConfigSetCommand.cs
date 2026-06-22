@@ -26,6 +26,15 @@ public partial class ConfigSetCommand : ICommand
     [CommandOption("default-db", Description = "默认数据库名")]
     public string? DefaultDb { get; set; }
 
+    [CommandOption("instance-include", Description = "实例白名单（逗号分隔）")]
+    public string? InstanceInclude { get; set; }
+
+    [CommandOption("instance-exclude", Description = "实例黑名单（逗号分隔）")]
+    public string? InstanceExclude { get; set; }
+
+    [CommandOption("catalog-ttl-days", Description = "实例缓存 TTL 天数")]
+    public int? CatalogTtlDays { get; set; }
+
     public required ConfigService ConfigService { get; set; }
 
     public async ValueTask ExecuteAsync(IConsole console)
@@ -38,6 +47,11 @@ public partial class ConfigSetCommand : ICommand
         if (DisplayUrl is not null) config.DisplayServiceUrl = DisplayUrl;
         if (DefaultInstance is not null) config.DefaultInstance = DefaultInstance;
         if (DefaultDb is not null) config.DefaultDb = DefaultDb;
+        if (InstanceInclude is not null)
+            config.InstanceIncludeList = InstanceFilterHelper.NormalizeList([InstanceInclude]);
+        if (InstanceExclude is not null)
+            config.InstanceExcludeList = InstanceFilterHelper.NormalizeList([InstanceExclude]);
+        if (CatalogTtlDays.HasValue) config.CatalogCacheTtlDays = CatalogTtlDays.Value;
 
         ConfigService.Save(config);
         await console.Output.WriteLineAsync("配置已保存到: " + ConfigService.GetConfigFilePath());

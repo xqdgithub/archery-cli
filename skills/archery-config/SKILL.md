@@ -1,6 +1,6 @@
 ---
 name: archery-config
-description: Configures Archery CLI credentials and connection settings. Use when setting up archery for the first time, changing host/username/password, viewing config, or clearing credentials. Commands archery config set, archery config get, archery config clear.
+description: Configures Archery CLI credentials and connection settings. Use when setting up archery for the first time, changing host/username/password, instance catalog filters (include/exclude), viewing config, or clearing credentials. Commands archery config set, archery config get, archery config clear.
 ---
 
 # Archery 配置管理
@@ -27,8 +27,11 @@ description: Configures Archery CLI credentials and connection settings. Use whe
 # 首次配置（host/username/password 至少提供需更新的项）
 archery config set --host archery.rezen.work --username <user> --password <pass>
 
-# 可选：Display URL、默认实例/库
+# 可选：Display URL、默认实例/库、实例缓存过滤
 archery config set --display-url http://localhost:5100 --default-instance <实例> --default-db <库>
+archery config set --instance-include "INST_A,INST_B"
+archery config set --instance-exclude "test-mysql"
+archery config set --catalog-ttl-days 7
 
 # 查看配置（密码默认隐藏）
 archery config get
