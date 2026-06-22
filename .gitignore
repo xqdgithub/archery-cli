@@ -1,28 +1,118 @@
 # .NET
 bin/
 obj/
-*.user
-*.suo
+[Dd]ebug/
+[Rr]elease/
+[Bb]uild/
+artifacts/
+*.dll
+*.exe
+*.pdb
 *.cache
-*.vs/
-*.DotSettings
-*.sln.docstates
+*.ilk
+*.meta
+*.obj
+*.iobj
+*.pch
+*.ipdb
+*.pgc
+*.pgd
+*.rsp
+*.sbr
+*.tlb
+*.tli
+*.tlh
+*.tmp
+*.tmp_proj
+*_wpftmp.csproj
+*.tlog
+*.vspscc
+*.vssscc
+.builds
+*.pidb
+*.svclog
+*.scc
+project.lock.json
+project.fragment.lock.json
 
-# Build
+# NuGet
 *.nupkg
+*.snupkg
+**/[Pp]ackages/*
+!**/[Pp]ackages/build/
+*.nuget.props
+*.nuget.targets
+
+# Build / publish
 publish/
 out/
+*.pubxml.user
+*.Publish.xml
 
-# IDE
+# Test & coverage
+[Tt]est[Rr]esults/
+*.trx
+*.coverage
+*.coveragexml
+coverage/
+BenchmarkDotNet.Artifacts/
+
+# Visual Studio
+.vs/
+*.user
+*.userosscache
+*.sln.docstates
+*.suo
+*.DotSettings
+*.DotSettings.user
+*.rsuser
+
+# JetBrains Rider
 .idea/
+*.sln.iml
+
+# VS Code / Cursor
 .vscode/
-*.swp
+!.vscode/extensions.json
+!.vscode/settings.json
+!.vscode/tasks.json
+!.vscode/launch.json
+.cursor/
 
 # OS
 .DS_Store
+.DS_Store?
+._*
+.Spotlight-V100
+.Trashes
+ehthumbs.db
 Thumbs.db
+Desktop.ini
 
-# Archery CLI
+# Logs
+*.log
+logs/
+
+# Agent / dev tooling (local only)
+.sisyphus/
+.playwright-cli/
+
+# Local QA artifacts
+qa-*.png
+*.screenshot.png
+
+# Internal dev docs (not for distribution)
+TASK_PLAN.md
+docs/superpowers/
+
+# Archery CLI runtime data (local)
 *.enc.json
 cookies.json
 .key_salt
+fast-queries.json
+**/archery-cli/cache/
+**/archery-cli/results/
+
+# Editor swap files
+*.swp
+*~
