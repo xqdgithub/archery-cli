@@ -61,9 +61,13 @@ Write-Host "  Archery CLI Installer" -ForegroundColor Cyan
 Write-Host "========================================" -ForegroundColor Cyan
 Write-Host ""
 
-# 查找源目录
+# 查找源目录：优先使用脚本同目录（发布包内），否则回退到项目 publish 目录
 if (-not $Source) {
-    $Source = Join-Path $ProjectRoot "publish\win-x64"
+    if (Test-Path (Join-Path $ScriptDir $ExeName)) {
+        $Source = $ScriptDir
+    } else {
+        $Source = Join-Path $ProjectRoot "publish\win-x64"
+    }
 }
 
 $SourceExe = Join-Path $Source $ExeName

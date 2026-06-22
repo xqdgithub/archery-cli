@@ -7,7 +7,7 @@
     发布 Windows/Linux/macOS 平台的单文件可执行
 
 .PARAMETER Platform
-    目标平台: win-x64, linux-x64, osx-x64, all (默认: win-x64)
+    目标平台: win-x64, linux-x64, linux-arm64, osx-x64, osx-arm64, all (默认: win-x64)
 
 .PARAMETER Configuration
     构建配置: Release 或 Debug (默认: Release)
@@ -19,7 +19,7 @@
 #>
 
 param(
-    [ValidateSet("win-x64", "linux-x64", "osx-x64", "all")]
+    [ValidateSet("win-x64", "linux-x64", "linux-arm64", "osx-x64", "osx-arm64", "all")]
     [string]$Platform = "win-x64",
     
     [ValidateSet("Release", "Debug")]
@@ -30,6 +30,16 @@ $ErrorActionPreference = "Stop"
 $ScriptDir = Split-Path -Parent $MyInvocation.MyCommand.Path
 $ProjectRoot = Split-Path -Parent $ScriptDir
 $PublishDir = Join-Path $ProjectRoot "publish"
+
+function Copy-UnixScript {
+    param(
+        [string]$Source,
+        [string]$Dest
+    )
+    $content = Get-Content -Path $Source -Raw
+    $content = $content -replace "`r`n", "`n"
+    [System.IO.File]::WriteAllText($Dest, $content)
+}
 
 Write-Host "========================================" -ForegroundColor Cyan
 Write-Host "  Archery CLI Publisher" -ForegroundColor Cyan
@@ -96,20 +106,53 @@ function Publish-Platform {
         $size = (Get-Item $displayPath).Length / 1MB
         Write-Host "    $displayExe : $([math]::Round($size, 2)) MB" -ForegroundColor White
     }
+
+    if ($rid -like "win-*") {
+        Copy-Item (Join-Path $ScriptDir "install.ps1") $outputDir -Force
+        Write-Host "    install.ps1" -ForegroundColor White
+    } else {
+        Copy-UnixScript (Join-Path $ScriptDir "install.sh") (Join-Path $outputDir "install.sh")
+        Write-Host "    install.sh" -ForegroundColor White
+    }
     
     Write-Host ""
 }
 
 # 执行发布
+$UnixPublished = $false
+
 if ($Platform -eq "all") {
     Publish-Platform "win-x64"
     Publish-Platform "linux-x64"
+    Publish-Platform "linux-arm64"
     Publish-Platform "osx-x64"
+    Publish-Platform "osx-arm64"
+    $UnixPublished = $true
 } else {
     Publish-Platform $Platform
+    if ($Platform -notlike "win-*") {
+        $UnixPublished = $true
+    }
+}
+
+if ($UnixPublished) {
+    Copy-UnixScript (Join-Path $ScriptDir "install-package.sh") (Join-Path $PublishDir "install.sh")
+    Write-Host "Created: publish/install.sh (Linux/macOS 跨平台安装入口)" -ForegroundColor Green
+    Write-Host ""
 }
 
 Write-Host "========================================" -ForegroundColor Cyan
 Write-Host "  Publish Complete!" -ForegroundColor Green
 Write-Host "  Output: $PublishDir" -ForegroundColor Cyan
 Write-Host "========================================" -ForegroundColor Cyan
+Write-Host ""
+Write-Host "  To install:" -ForegroundColor Yellow
+if ($Platform -eq "all") {
+    Write-Host "    Windows:      ./publish/win-x64/install.ps1" -ForegroundColor White
+    Write-Host "    Linux/macOS:  chmod +x ./publish/install.sh && ./publish/install.sh" -ForegroundColor White
+} elseif ($Platform -like "win-*") {
+    Write-Host "    ./publish/$Platform/install.ps1" -ForegroundColor White
+} else {
+    Write-Host "    chmod +x ./publish/$Platform/install.sh && ./publish/$Platform/install.sh" -ForegroundColor White
+}
+Write-Host ""

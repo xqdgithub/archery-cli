@@ -96,7 +96,7 @@ Configures Archery CLI credentials and connection settings. Use when setting up 
 
 ```bash
 # 首次配置（必填 host/username/password）
-archery config set --host archery.rezen.work --username <user> --password <pass>
+archery config set --host <your-archery-host> --username <user> --password <pass>
 
 # 可选参数
 archery config set --display-url http://localhost:5100 --default-instance <实例> --default-db <库>
@@ -116,7 +116,7 @@ archery config clear --keep-host      # 保留 host
 3. 配置存储路径：`%APPDATA%/archery-cli/config.enc.json`（Windows）/ `~/.config/archery-cli/`（Linux）
 
 **默认配置值:**
-- Host: `archery.rezen.work`
+- Host: `localhost`
 - DisplayServiceUrl: `http://localhost:5100`
 - DefaultOutputMode: `Full`
 

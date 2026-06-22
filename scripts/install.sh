@@ -3,29 +3,31 @@
 # Archery CLI Installer for Linux/macOS
 #
 # Usage:
-#   ./scripts/install.sh           # Install
-#   ./scripts/install.sh --uninstall  # Uninstall
+#   ./install.sh              # Install (from publish package or scripts/)
+#   ./install.sh --uninstall  # Uninstall
+#   ./install.sh /path/to/publish/linux-x64
 #
 
 set -e
 
-INSTALL_DIR="$HOME/.local/bin"
+INSTALL_DIR="$HOME/.local/share/archery-cli"
+BIN_DIR="$HOME/.local/bin"
+BIN_LINK="$BIN_DIR/archery"
 EXE_NAME="archery"
+DISPLAY_NAME="archery-display"
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 PROJECT_ROOT="$(dirname "$SCRIPT_DIR")"
 
 # 卸载
 if [ "$1" == "--uninstall" ]; then
     echo "Uninstalling Archery CLI..."
-    
-    if [ -f "$INSTALL_DIR/$EXE_NAME" ]; then
-        rm -f "$INSTALL_DIR/$EXE_NAME"
-        echo "Removed: $INSTALL_DIR/$EXE_NAME"
+
+    rm -f "$BIN_LINK"
+    if [ -d "$INSTALL_DIR" ]; then
+        rm -rf "$INSTALL_DIR"
+        echo "Removed: $INSTALL_DIR"
     fi
-    
-    # 删除支持文件
-    rm -rf "$HOME/.local/share/archery-cli"
-    
+
     echo "Uninstall complete!"
     exit 0
 fi
@@ -35,7 +37,7 @@ echo "  Archery CLI Installer"
 echo "========================================"
 echo ""
 
-# 检测平台
+# 检测平台（用于回退到项目 publish 目录）
 OS=$(uname -s | tr '[:upper:]' '[:lower:]')
 ARCH=$(uname -m)
 
@@ -51,8 +53,14 @@ case "$ARCH" in
     *)             echo "Unsupported architecture: $ARCH"; exit 1 ;;
 esac
 
-# 查找源目录
-SOURCE="${1:-$PROJECT_ROOT/publish/$RID}"
+# 查找源目录：优先使用脚本同目录（发布包内），否则回退到项目 publish 目录
+if [ -n "$1" ] && [ "$1" != "--uninstall" ]; then
+    SOURCE="$1"
+elif [ -f "$SCRIPT_DIR/$EXE_NAME" ]; then
+    SOURCE="$SCRIPT_DIR"
+else
+    SOURCE="$PROJECT_ROOT/publish/$RID"
+fi
 SOURCE_EXE="$SOURCE/$EXE_NAME"
 
 if [ ! -f "$SOURCE_EXE" ]; then
@@ -66,33 +74,44 @@ if [ ! -f "$SOURCE_EXE" ]; then
     exit 1
 fi
 
-echo "Source: $SOURCE_EXE"
+echo "Source:   $SOURCE_EXE"
 echo "Platform: $RID"
+echo "Install:  $INSTALL_DIR"
 
-# 创建安装目录
-mkdir -p "$INSTALL_DIR"
+mkdir -p "$INSTALL_DIR" "$BIN_DIR"
 
-# 复制主程序
+echo "Copying files..."
+
 cp "$SOURCE_EXE" "$INSTALL_DIR/"
 chmod +x "$INSTALL_DIR/$EXE_NAME"
 
-# 复制支持文件
-DATA_DIR="$HOME/.local/share/archery-cli"
-mkdir -p "$DATA_DIR"
+if [ -f "$SOURCE/$DISPLAY_NAME" ]; then
+    cp "$SOURCE/$DISPLAY_NAME" "$INSTALL_DIR/"
+    chmod +x "$INSTALL_DIR/$DISPLAY_NAME"
+    echo "  Copied: $DISPLAY_NAME"
+fi
 
-for item in skills wwwroot appsettings.json; do
+for item in skills wwwroot appsettings.json appsettings.Development.json; do
     if [ -e "$SOURCE/$item" ]; then
-        cp -r "$SOURCE/$item" "$DATA_DIR/"
+        cp -r "$SOURCE/$item" "$INSTALL_DIR/"
         echo "  Copied: $item"
     fi
 done
 
-echo "Installed to: $INSTALL_DIR/$EXE_NAME"
+for f in "$SOURCE"/*.runtimeconfig.json "$SOURCE"/*.staticwebassets.endpoints.json; do
+    if [ -e "$f" ]; then
+        cp "$f" "$INSTALL_DIR/"
+        echo "  Copied: $(basename "$f")"
+    fi
+done
 
-# 检查 PATH
-if [[ ":$PATH:" != *":$INSTALL_DIR:"* ]]; then
+ln -sf "$INSTALL_DIR/$EXE_NAME" "$BIN_LINK"
+
+echo "Linked: $BIN_LINK -> $INSTALL_DIR/$EXE_NAME"
+
+if [[ ":$PATH:" != *":$BIN_DIR:"* ]]; then
     echo ""
-    echo "WARNING: $INSTALL_DIR is not in your PATH" >&2
+    echo "WARNING: $BIN_DIR is not in your PATH" >&2
     echo ""
     echo "Add this to your ~/.bashrc or ~/.zshrc:" >&2
     echo "  export PATH=\"\$HOME/.local/bin:\$PATH\"" >&2
@@ -102,7 +121,6 @@ if [[ ":$PATH:" != *":$INSTALL_DIR:"* ]]; then
     echo "  source ~/.bashrc" >&2
 fi
 
-# 显示文件大小
 SIZE=$(du -h "$INSTALL_DIR/$EXE_NAME" | cut -f1)
 
 echo ""
@@ -110,7 +128,8 @@ echo "========================================"
 echo "  Installation Complete!"
 echo "========================================"
 echo ""
-echo "  Executable: $INSTALL_DIR/$EXE_NAME"
+echo "  Executable: $BIN_LINK"
+echo "  App files:  $INSTALL_DIR"
 echo "  Size:       $SIZE"
 echo ""
 echo "  To get started:"

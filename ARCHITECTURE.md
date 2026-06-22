@@ -176,7 +176,7 @@ E:\Work\ai\console\archery-cli\
 // Archery.Core/Config/ArcheryConfig.cs
 public class ArcheryConfig
 {
-    public string Host { get; set; } = "archery.rezen.work";
+    public string Host { get; set; } = "localhost";
     public string Username { get; set; } = "";
     
     // 密码加密存储，读取时解密

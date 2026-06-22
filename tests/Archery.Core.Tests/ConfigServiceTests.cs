@@ -21,7 +21,7 @@ public class ConfigServiceTests
     {
         var config = _service.Load();
         Assert.NotNull(config);
-        Assert.Equal("archery.rezen.work", config.Host);
+        Assert.Equal("localhost", config.Host);
         Assert.Equal("", config.Username);
         Assert.Equal("http://localhost:5100", config.DisplayServiceUrl);
         Assert.Equal(OutputMode.Full, config.DefaultOutputMode);
@@ -82,7 +82,7 @@ public class ConfigServiceTests
         _service.Clear();
 
         var loaded = _service.Load();
-        Assert.Equal("archery.rezen.work", loaded.Host);
+        Assert.Equal("localhost", loaded.Host);
         Assert.Equal("", loaded.Username);
     }
 

@@ -2,7 +2,7 @@ namespace Archery.Core.Config;
 
 public class ArcheryConfig
 {
-    public string Host { get; set; } = "archery.rezen.work";
+    public string Host { get; set; } = "localhost";
     public string Username { get; set; } = "";
     public string EncryptedPassword { get; set; } = "";
     public string DefaultInstance { get; set; } = "";

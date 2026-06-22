@@ -25,7 +25,7 @@ description: Configures Archery CLI credentials and connection settings. Use whe
 
 ```bash
 # 首次配置（host/username/password 至少提供需更新的项）
-archery config set --host archery.rezen.work --username <user> --password <pass>
+archery config set --host <your-archery-host> --username <user> --password <pass>
 
 # 可选：Display URL、默认实例/库、实例缓存过滤
 archery config set --display-url http://localhost:5100 --default-instance <实例> --default-db <库>
@@ -46,7 +46,7 @@ archery config clear --keep-host
 
 1. 禁止在对话或输出中暴露密码明文，除非用户明确要求 `--show-password`
 2. 配置存储：`%APPDATA%/archery-cli/config.enc.json`（Windows）
-3. 默认值：Host=`archery.rezen.work`，DisplayServiceUrl=`http://localhost:5100`，DefaultOutputMode=`Full`
+3. 默认值：Host=`localhost`，DisplayServiceUrl=`http://localhost:5100`，DefaultOutputMode=`Full`
 
 ## 参考
 
