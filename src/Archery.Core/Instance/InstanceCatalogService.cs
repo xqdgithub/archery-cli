@@ -3,6 +3,7 @@ using System.Text.Encodings.Web;
 using System.Text.Json;
 using Archery.Core.Config;
 using Archery.Core.Models;
+using Archery.Core.Paths;
 
 namespace Archery.Core.Instance;
 
@@ -25,10 +26,7 @@ public class InstanceCatalogService
     }
 
     public string GetCatalogFilePath()
-    {
-        var dir = Path.Combine(_configService.GetConfigDir(), "cache");
-        return Path.Combine(dir, "instance-catalog.json");
-    }
+        => ArcheryPaths.GetDataFilePath("cache", "instance-catalog.json");
 
     public InstanceCatalog? LoadCatalog()
     {

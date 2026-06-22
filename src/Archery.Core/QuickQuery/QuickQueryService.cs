@@ -1,10 +1,11 @@
 using System.Text.Json;
 using System.Text.Encodings.Web;
 using Archery.Core.Config;
+using Archery.Core.Paths;
 
-namespace Archery.Core.FastQuery;
+namespace Archery.Core.QuickQuery;
 
-public class FastQueryService
+public class QuickQueryService
 {
     private static readonly JsonSerializerOptions JsonOptions = new()
     {
@@ -14,21 +15,18 @@ public class FastQueryService
     };
 
     public virtual string GetStoreFilePath()
-    {
-        var appData = Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData);
-        return Path.Combine(appData, "archery-cli", "fast-queries.json");
-    }
+        => ArcheryPaths.GetConfigFilePath("quick-queries.json");
 
-    public virtual FastQueryStore Load()
+    public virtual QuickQueryStore Load()
     {
         var path = GetStoreFilePath();
         if (!File.Exists(path))
-            return EnsureDefaults(new FastQueryStore());
+            return EnsureDefaults(new QuickQueryStore());
 
         try
         {
             var json = File.ReadAllText(path);
-            var store = JsonSerializer.Deserialize<FastQueryStore>(json, JsonOptions) ?? new FastQueryStore();
+            var store = JsonSerializer.Deserialize<QuickQueryStore>(json, JsonOptions) ?? new QuickQueryStore();
             return EnsureDefaults(store);
         }
         catch (JsonException ex)
@@ -37,13 +35,10 @@ public class FastQueryService
         }
     }
 
-    /// <summary>
-    /// 补齐缺失的内置快捷查询（不覆盖用户已存在或已修改的同名条目）。
-    /// </summary>
-    public FastQueryStore EnsureDefaults(FastQueryStore store)
+    public QuickQueryStore EnsureDefaults(QuickQueryStore store)
     {
         var changed = false;
-        foreach (var builtin in FastQueryDefaults.CreateBuiltinEntries())
+        foreach (var builtin in QuickQueryDefaults.CreateBuiltinEntries())
         {
             if (store.Queries.ContainsKey(builtin.Name))
                 continue;
@@ -58,13 +53,10 @@ public class FastQueryService
         return store;
     }
 
-    public virtual void Save(FastQueryStore store)
+    public virtual void Save(QuickQueryStore store)
     {
         var path = GetStoreFilePath();
-        var dir = Path.GetDirectoryName(path)!;
-        if (!Directory.Exists(dir))
-            Directory.CreateDirectory(dir);
-
+        ArcheryPaths.EnsureDirectory(Path.GetDirectoryName(path)!);
         var json = JsonSerializer.Serialize(store, JsonOptions);
         File.WriteAllText(path, json);
     }
@@ -96,7 +88,7 @@ public class FastQueryService
         };
     }
 
-    public FastQueryEntry Add(FastQueryStore store, FastQueryEntry entry)
+    public QuickQueryEntry Add(QuickQueryStore store, QuickQueryEntry entry)
     {
         ValidateName(entry.Name);
         if (store.Queries.ContainsKey(entry.Name))
@@ -111,7 +103,7 @@ public class FastQueryService
         return entry;
     }
 
-    public FastQueryEntry Update(FastQueryStore store, string name, Action<FastQueryEntry> update)
+    public QuickQueryEntry Update(QuickQueryStore store, string name, Action<QuickQueryEntry> update)
     {
         ValidateName(name);
         if (!store.Queries.TryGetValue(name, out var entry))
@@ -124,7 +116,7 @@ public class FastQueryService
         return entry;
     }
 
-    public void Remove(FastQueryStore store, string name)
+    public void Remove(QuickQueryStore store, string name)
     {
         ValidateName(name);
         if (!store.Queries.Remove(name))
@@ -133,7 +125,7 @@ public class FastQueryService
         Save(store);
     }
 
-    public FastQueryEntry Get(FastQueryStore store, string name)
+    public QuickQueryEntry Get(QuickQueryStore store, string name)
     {
         ValidateName(name);
         if (!store.Queries.TryGetValue(name, out var entry))
@@ -142,7 +134,7 @@ public class FastQueryService
         return entry;
     }
 
-    private static void ValidateRequiredFields(FastQueryEntry entry)
+    private static void ValidateRequiredFields(QuickQueryEntry entry)
     {
         if (string.IsNullOrWhiteSpace(entry.InstanceName))
             throw new ArgumentException("instance 不能为空");

@@ -1,14 +1,14 @@
-# Fast Query 命令参考
+# Quick Query 命令参考
 
 ## 管理
 
 | 命令 | 说明 |
 |------|------|
-| `archery fast-query ls [--json]` | 列出快捷查询 |
-| `archery fast-query show <name> [--json]` | 查看详情 |
-| `archery fast-query add <name> [options]` | 新增（重名报错） |
-| `archery fast-query set <name> [options]` | 更新（不存在报错） |
-| `archery fast-query remove <name>` | 删除 |
+| `archery quick-query ls [--json]` | 列出快捷查询 |
+| `archery quick-query show <name> [--json]` | 查看详情 |
+| `archery quick-query add <name> [options]` | 新增（重名报错） |
+| `archery quick-query set <name> [options]` | 更新（不存在报错） |
+| `archery quick-query remove <name>` | 删除 |
 
 ### add / set 选项
 
@@ -28,8 +28,8 @@
 
 | 命令 | 说明 |
 |------|------|
-| `archery fast-query run <name> [options]` | 执行 |
-| `archery fast-query <name> [options]` | 简写 |
+| `archery quick-query run <name> [options]` | 执行 |
+| `archery quick-query <name> [options]` | 简写 |
 
 ### run 选项
 

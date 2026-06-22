@@ -1,12 +1,12 @@
 using System.Text;
 using Archery.Core.Config;
-using Archery.Core.FastQuery;
+using Archery.Core.QuickQuery;
 
 namespace ArcheryCli.Services;
 
-public class FastQuerySkillGenerator
+public class QuickQuerySkillGenerator
 {
-    public required FastQueryService FastQueryService { get; set; }
+    public required QuickQueryService QuickQueryService { get; set; }
 
     public void GenerateToDirectory(string templateSourceDir, string destDir)
     {
@@ -14,13 +14,13 @@ public class FastQuerySkillGenerator
         var referenceDest = Path.Combine(destDir, "reference");
         Directory.CreateDirectory(referenceDest);
 
-        var store = FastQueryService.Load();
+        var store = QuickQueryService.Load();
         var entries = store.Queries.Values.OrderBy(e => e.Name, StringComparer.Ordinal).ToList();
 
         var skillTemplatePath = Path.Combine(templateSourceDir, "SKILL.md.template");
         var catalogTemplatePath = Path.Combine(templateSourceDir, "reference", "catalog.md.template");
         if (!File.Exists(skillTemplatePath) || !File.Exists(catalogTemplatePath))
-            throw new FileNotFoundException("找不到 archery-fast-query 模板文件");
+            throw new FileNotFoundException("找不到 archery-quick-query 模板文件");
 
         var skillTemplate = File.ReadAllText(skillTemplatePath);
         var catalogTemplate = File.ReadAllText(catalogTemplatePath);
@@ -62,7 +62,7 @@ public class FastQuerySkillGenerator
         }
     }
 
-    private static string BuildCatalogBody(IReadOnlyList<FastQueryEntry> entries)
+    private static string BuildCatalogBody(IReadOnlyList<QuickQueryEntry> entries)
     {
         if (entries.Count == 0)
         {
@@ -72,7 +72,7 @@ public class FastQuerySkillGenerator
                    添加示例：
 
                    ```bash
-                   archery fast-query add my-query \
+                   archery quick-query add my-query \
                      --desc "描述" \
                      --instance RZ_BJ_OPS_ADMIN \
                      --db devops_center \
@@ -106,8 +106,8 @@ public class FastQuerySkillGenerator
             sb.AppendLine($"| 默认标题 | {entry.DefaultDisplayTitle ?? "-"} |");
             sb.AppendLine();
             sb.AppendLine("```bash");
-            sb.AppendLine($"archery fast-query {entry.Name}{paramExample}");
-            sb.AppendLine($"archery fast-query show {entry.Name}   # 查看完整 SQL");
+            sb.AppendLine($"archery quick-query {entry.Name}{paramExample}");
+            sb.AppendLine($"archery quick-query show {entry.Name}   # 查看完整 SQL");
             sb.AppendLine("```");
             sb.AppendLine();
             sb.AppendLine("SQL 预览：");

@@ -1,6 +1,6 @@
 using ArcheryCli.Models;
 using ArcheryCli.Utils;
-using Archery.Core.FastQuery;
+using Archery.Core.QuickQuery;
 
 namespace ArcheryCli.Services;
 
@@ -19,8 +19,8 @@ public class SkillInstaller
             .Select(p => SkillPathHelper.GetSkillsTargetDirectory(p, workingDirectory))
             .ToList();
 
-        var fastQueryService = new FastQueryService();
-        var skillGenerator = new FastQuerySkillGenerator { FastQueryService = fastQueryService };
+        var quickQueryService = new QuickQueryService();
+        var skillGenerator = new QuickQuerySkillGenerator { QuickQueryService = quickQueryService };
 
         var entries = new List<SkillInstallEntry>();
         foreach (var platform in platforms)
@@ -30,10 +30,10 @@ public class SkillInstaller
 
             foreach (var skillName in SkillPathHelper.BundledSkillNames)
             {
-                if (skillName == "archery-fast-query")
+                if (skillName == "archery-quick-query")
                 {
-                    entries.Add(InstallGeneratedFastQuerySkill(
-                        sourceDir, targetSkillsDir, platform, force, skillGenerator, fastQueryService));
+                    entries.Add(InstallGeneratedQuickQuerySkill(
+                        sourceDir, targetSkillsDir, platform, force, skillGenerator, quickQueryService));
                 }
                 else
                 {
@@ -50,17 +50,17 @@ public class SkillInstaller
         };
     }
 
-    private static SkillInstallEntry InstallGeneratedFastQuerySkill(
+    private static SkillInstallEntry InstallGeneratedQuickQuerySkill(
         string sourceDir,
         string targetSkillsDir,
         string platform,
         bool force,
-        FastQuerySkillGenerator generator,
-        FastQueryService fastQueryService)
+        QuickQuerySkillGenerator generator,
+        QuickQueryService quickQueryService)
     {
-        const string skillName = "archery-fast-query";
+        const string skillName = "archery-quick-query";
         var destSkillDir = Path.Combine(targetSkillsDir, skillName);
-        var queryCount = fastQueryService.Load().Queries.Count;
+        var queryCount = quickQueryService.Load().Queries.Count;
 
         try
         {

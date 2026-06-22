@@ -1,11 +1,11 @@
 using Archery.Core.Config;
-using Archery.Core.FastQuery;
+using Archery.Core.QuickQuery;
 using Archery.Core.Models;
 using CliFx.Infrastructure;
 
 namespace ArcheryCli.Services;
 
-public sealed class FastQueryRunOptions
+public sealed class QuickQueryRunOptions
 {
     public required string Name { get; init; }
     public string? Instance { get; init; }
@@ -23,15 +23,15 @@ public sealed class FastQueryRunOptions
     public IReadOnlyList<string>? CustomInfo { get; init; }
 }
 
-public class FastQueryRunService
+public class QuickQueryRunService
 {
-    public required FastQueryService FastQueryService { get; set; }
+    public required QuickQueryService QuickQueryService { get; set; }
     public required QueryExecutionService QueryExecutionService { get; set; }
 
-    public async Task ExecuteAsync(FastQueryRunOptions options, IConsole console)
+    public async Task ExecuteAsync(QuickQueryRunOptions options, IConsole console)
     {
-        var store = FastQueryService.Load();
-        var entry = FastQueryService.Get(store, options.Name);
+        var store = QuickQueryService.Load();
+        var entry = QuickQueryService.Get(store, options.Name);
 
         var sql = options.Sql ?? entry.SqlContent;
         var parameters = ParseParams(options.Params);
@@ -64,7 +64,7 @@ public class FastQueryRunService
             SessionId = options.SessionId,
             Title = title,
             CustomInfo = options.CustomInfo,
-            Source = "fast-query"
+            Source = "quick-query"
         }, console);
     }
 
@@ -114,7 +114,7 @@ public class FastQueryRunService
         var exampleParams = string.Join(" ", allPlaceholders.Select(p =>
             provided.TryGetValue(p, out var val) ? $"--param {p}={val}" : $"--param {p}=<{p}>"));
 
-        lines.Add($"  archery fast-query {queryName} {exampleParams}");
+        lines.Add($"  archery quick-query {queryName} {exampleParams}");
 
         return string.Join(Environment.NewLine, lines);
     }

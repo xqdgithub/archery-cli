@@ -6,7 +6,7 @@ public static class SkillPathHelper
     [
         "archery-config",
         "archery-query",
-        "archery-fast-query",
+        "archery-quick-query",
         "archery-alert",
         "archery-display",
         "archery-instance",
@@ -49,7 +49,7 @@ public static class SkillPathHelper
             if (!Directory.Exists(skillDir))
                 return false;
 
-            if (name == "archery-fast-query"
+            if (name == "archery-quick-query"
                 && !File.Exists(Path.Combine(skillDir, "SKILL.md.template")))
                 return false;
         }

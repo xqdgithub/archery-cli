@@ -1,6 +1,7 @@
 using System.Text.Json;
 using System.Text.Encodings.Web;
 using Archery.Core.Models;
+using Archery.Core.Paths;
 
 namespace Archery.Core.Result;
 
@@ -14,12 +15,7 @@ public class ResultService
     };
 
     public virtual string GetResultDirectory()
-    {
-        var appData = Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData);
-        var dir = Path.Combine(appData, "archery-cli", "results");
-        if (!Directory.Exists(dir)) Directory.CreateDirectory(dir);
-        return dir;
-    }
+        => ArcheryPaths.EnsureDirectory(Path.Combine(ArcheryPaths.GetDataDirectory(), "results"));
 
     public virtual async Task<string> SaveResultAsync(QueryResponse response)
     {

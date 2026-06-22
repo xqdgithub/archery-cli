@@ -1,6 +1,7 @@
 using System.Collections.Concurrent;
 using System.Text.Json;
 using System.Text.Encodings.Web;
+using Archery.Core.Paths;
 
 namespace Archery.Core.Auth;
 
@@ -16,9 +17,7 @@ public class CookieCache
 
     public CookieCache()
     {
-        _cacheFilePath = Path.Combine(
-            Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData),
-            "archery-cli", "cache", "cookies.json");
+        _cacheFilePath = ArcheryPaths.GetDataFilePath("cache", "cookies.json");
         LoadFromFile();
     }
 

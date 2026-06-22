@@ -1,17 +1,17 @@
-using Archery.Core.FastQuery;
 using Archery.Core.Config;
+using Archery.Core.QuickQuery;
 
 namespace Archery.Core.Tests;
 
-public class FastQueryServiceTests : IDisposable
+public class QuickQueryServiceTests : IDisposable
 {
     private readonly string _storePath;
-    private readonly TestFastQueryService _service;
+    private readonly TestQuickQueryService _service;
 
-    public FastQueryServiceTests()
+    public QuickQueryServiceTests()
     {
-        _storePath = Path.Combine(Path.GetTempPath(), "archery-cli-test", Guid.NewGuid().ToString("N"), "fast-queries.json");
-        _service = new TestFastQueryService(_storePath);
+        _storePath = Path.Combine(Path.GetTempPath(), "archery-cli-test", Guid.NewGuid().ToString("N"), "quick-queries.json");
+        _service = new TestQuickQueryService(_storePath);
     }
 
     public void Dispose()
@@ -89,46 +89,46 @@ public class FastQueryServiceTests : IDisposable
     [Fact]
     public void ValidateName_非法字符抛出异常()
     {
-        Assert.Throws<ArgumentException>(() => FastQueryService.ValidateName("bad name"));
+        Assert.Throws<ArgumentException>(() => QuickQueryService.ValidateName("bad name"));
     }
 
     [Fact]
     public void ParseOutputMode_解析三种模式()
     {
-        Assert.Equal(OutputMode.File, FastQueryService.ParseOutputMode("file"));
-        Assert.Equal(OutputMode.Display, FastQueryService.ParseOutputMode("DISPLAY"));
+        Assert.Equal(OutputMode.File, QuickQueryService.ParseOutputMode("file"));
+        Assert.Equal(OutputMode.Display, QuickQueryService.ParseOutputMode("DISPLAY"));
     }
 
     [Fact]
     public void EnsureDefaults_缺失内置条目时自动补齐()
     {
         // Arrange
-        var store = new FastQueryStore();
+        var store = new QuickQueryStore();
 
         // Act
         var ensured = _service.EnsureDefaults(store);
 
         // Assert
         Assert.Equal(2, ensured.Queries.Count);
-        Assert.True(ensured.Queries.ContainsKey(FastQueryDefaults.PmsHotelDbName));
-        Assert.True(ensured.Queries.ContainsKey(FastQueryDefaults.ReportDocumentSourceName));
-        Assert.Contains("{{hotel_code}}", ensured.Queries[FastQueryDefaults.PmsHotelDbName].SqlContent);
-        Assert.Contains("{{document_code}}", ensured.Queries[FastQueryDefaults.ReportDocumentSourceName].SqlContent);
-        Assert.Equal(0, ensured.Queries[FastQueryDefaults.PmsHotelDbName].LimitNumber);
-        Assert.Equal(100, ensured.Queries[FastQueryDefaults.ReportDocumentSourceName].LimitNumber);
+        Assert.True(ensured.Queries.ContainsKey(QuickQueryDefaults.PmsHotelDbName));
+        Assert.True(ensured.Queries.ContainsKey(QuickQueryDefaults.ReportDocumentSourceName));
+        Assert.Contains("{{hotel}}", ensured.Queries[QuickQueryDefaults.PmsHotelDbName].SqlContent);
+        Assert.Contains("{{code}}", ensured.Queries[QuickQueryDefaults.ReportDocumentSourceName].SqlContent);
+        Assert.Equal(100, ensured.Queries[QuickQueryDefaults.PmsHotelDbName].LimitNumber);
+        Assert.Equal(100, ensured.Queries[QuickQueryDefaults.ReportDocumentSourceName].LimitNumber);
     }
 
     [Fact]
     public void EnsureDefaults_已有同名条目时不覆盖()
     {
         // Arrange
-        var store = new FastQueryStore
+        var store = new QuickQueryStore
         {
             Queries =
             {
-                [FastQueryDefaults.PmsHotelDbName] = new FastQueryEntry
+                [QuickQueryDefaults.PmsHotelDbName] = new QuickQueryEntry
                 {
-                    Name = FastQueryDefaults.PmsHotelDbName,
+                    Name = QuickQueryDefaults.PmsHotelDbName,
                     Description = "custom",
                     InstanceName = "CUSTOM",
                     DbName = "custom_db",
@@ -141,11 +141,11 @@ public class FastQueryServiceTests : IDisposable
         var ensured = _service.EnsureDefaults(store);
 
         // Assert
-        Assert.Equal("CUSTOM", ensured.Queries[FastQueryDefaults.PmsHotelDbName].InstanceName);
-        Assert.True(ensured.Queries.ContainsKey(FastQueryDefaults.ReportDocumentSourceName));
+        Assert.Equal("CUSTOM", ensured.Queries[QuickQueryDefaults.PmsHotelDbName].InstanceName);
+        Assert.True(ensured.Queries.ContainsKey(QuickQueryDefaults.ReportDocumentSourceName));
     }
 
-    private static FastQueryEntry CreateEntry(string name) => new()
+    private static QuickQueryEntry CreateEntry(string name) => new()
     {
         Name = name,
         Description = "test",
@@ -154,7 +154,7 @@ public class FastQueryServiceTests : IDisposable
         SqlContent = "SELECT 1"
     };
 
-    private sealed class TestFastQueryService(string storePath) : FastQueryService
+    private sealed class TestQuickQueryService(string storePath) : QuickQueryService
     {
         public override string GetStoreFilePath() => storePath;
     }

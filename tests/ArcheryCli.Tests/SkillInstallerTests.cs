@@ -1,7 +1,6 @@
 using ArcheryCli.Models;
 using ArcheryCli.Services;
 using ArcheryCli.Utils;
-using Archery.Core.FastQuery;
 
 namespace ArcheryCli.Tests;
 
@@ -18,7 +17,7 @@ public class SkillInstallerTests : IDisposable
         _root = Path.Combine(Path.GetTempPath(), "archery-cli-test", Guid.NewGuid().ToString("N"));
         _sourceDir = Path.Combine(_root, "source", "skills");
         _workDir = Path.Combine(_root, "work");
-        _storePath = Path.Combine(_root, "archery-cli", "fast-queries.json");
+        _storePath = Path.Combine(_root, ".config", "archery-cli", "quick-queries.json");
         CreateMinimalSkillsSource(_sourceDir);
         Directory.CreateDirectory(Path.GetDirectoryName(_storePath)!);
         File.WriteAllText(_storePath, """{"version":1,"queries":{}}""");
@@ -26,6 +25,7 @@ public class SkillInstallerTests : IDisposable
 
     public void Dispose()
     {
+        Environment.SetEnvironmentVariable("USERPROFILE", null);
         if (Directory.Exists(_root))
             Directory.Delete(_root, recursive: true);
     }
@@ -35,7 +35,7 @@ public class SkillInstallerTests : IDisposable
     {
         // Arrange
         Directory.CreateDirectory(_workDir);
-        Environment.SetEnvironmentVariable("APPDATA", _root);
+        Environment.SetEnvironmentVariable("USERPROFILE", _root);
 
         try
         {
@@ -46,13 +46,13 @@ public class SkillInstallerTests : IDisposable
             Assert.Equal(10, report.InstalledCount);
             Assert.Equal(0, report.SkippedCount);
             Assert.True(File.Exists(Path.Combine(_workDir, ".cursor", "skills", "archery-query", "SKILL.md")));
-            var generatedSkill = File.ReadAllText(Path.Combine(_workDir, ".cursor", "skills", "archery-fast-query", "SKILL.md"));
+            var generatedSkill = File.ReadAllText(Path.Combine(_workDir, ".cursor", "skills", "archery-quick-query", "SKILL.md"));
             Assert.Contains("pms-hotel-db", generatedSkill);
-            Assert.True(File.Exists(Path.Combine(_workDir, ".cursor", "skills", "archery-fast-query", "reference", "catalog.md")));
+            Assert.True(File.Exists(Path.Combine(_workDir, ".cursor", "skills", "archery-quick-query", "reference", "catalog.md")));
         }
         finally
         {
-            Environment.SetEnvironmentVariable("APPDATA", null);
+            Environment.SetEnvironmentVariable("USERPROFILE", null);
         }
     }
 
@@ -60,7 +60,7 @@ public class SkillInstallerTests : IDisposable
     public void Install_ExistingDirectoryWithoutForce_SkipsAll()
     {
         // Arrange
-        Environment.SetEnvironmentVariable("APPDATA", _root);
+        Environment.SetEnvironmentVariable("USERPROFILE", _root);
         try
         {
             _installer.Install("cursor", _workDir, force: false, sourceDirectory: _sourceDir);
@@ -74,7 +74,7 @@ public class SkillInstallerTests : IDisposable
         }
         finally
         {
-            Environment.SetEnvironmentVariable("APPDATA", null);
+            Environment.SetEnvironmentVariable("USERPROFILE", null);
         }
     }
 
@@ -82,7 +82,7 @@ public class SkillInstallerTests : IDisposable
     public void Install_ExistingDirectoryWithForce_OverwritesAll()
     {
         // Arrange
-        Environment.SetEnvironmentVariable("APPDATA", _root);
+        Environment.SetEnvironmentVariable("USERPROFILE", _root);
         try
         {
             _installer.Install("cursor", _workDir, force: false, sourceDirectory: _sourceDir);
@@ -98,7 +98,7 @@ public class SkillInstallerTests : IDisposable
         }
         finally
         {
-            Environment.SetEnvironmentVariable("APPDATA", null);
+            Environment.SetEnvironmentVariable("USERPROFILE", null);
         }
     }
 
@@ -107,7 +107,7 @@ public class SkillInstallerTests : IDisposable
     {
         // Arrange
         Directory.CreateDirectory(_workDir);
-        Environment.SetEnvironmentVariable("APPDATA", _root);
+        Environment.SetEnvironmentVariable("USERPROFILE", _root);
         try
         {
             // Act
@@ -120,7 +120,7 @@ public class SkillInstallerTests : IDisposable
         }
         finally
         {
-            Environment.SetEnvironmentVariable("APPDATA", null);
+            Environment.SetEnvironmentVariable("USERPROFILE", null);
         }
     }
 
@@ -129,7 +129,7 @@ public class SkillInstallerTests : IDisposable
     {
         // Arrange
         Directory.CreateDirectory(_workDir);
-        Environment.SetEnvironmentVariable("APPDATA", _root);
+        Environment.SetEnvironmentVariable("USERPROFILE", _root);
         try
         {
             // Act
@@ -144,7 +144,7 @@ public class SkillInstallerTests : IDisposable
         }
         finally
         {
-            Environment.SetEnvironmentVariable("APPDATA", null);
+            Environment.SetEnvironmentVariable("USERPROFILE", null);
         }
     }
 
@@ -173,7 +173,7 @@ public class SkillInstallerTests : IDisposable
             var skillDir = Path.Combine(sourceDir, name);
             Directory.CreateDirectory(skillDir);
 
-            if (name == "archery-fast-query")
+            if (name == "archery-quick-query")
             {
                 File.WriteAllText(Path.Combine(skillDir, "SKILL.md.template"), "# {{QUERY_COUNT}} {{QUERY_NAMES}}");
                 Directory.CreateDirectory(Path.Combine(skillDir, "reference"));

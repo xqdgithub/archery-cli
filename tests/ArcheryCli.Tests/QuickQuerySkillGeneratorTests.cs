@@ -1,22 +1,22 @@
-using Archery.Core.FastQuery;
+using Archery.Core.QuickQuery;
 using ArcheryCli.Services;
 
 namespace ArcheryCli.Tests;
 
-public class FastQuerySkillGeneratorTests : IDisposable
+public class QuickQuerySkillGeneratorTests : IDisposable
 {
     private readonly string _root;
     private readonly string _templateDir;
     private readonly string _destDir;
     private readonly string _storePath;
 
-    public FastQuerySkillGeneratorTests()
+    public QuickQuerySkillGeneratorTests()
     {
         _root = Path.Combine(Path.GetTempPath(), "archery-cli-test", Guid.NewGuid().ToString("N"));
-        Environment.SetEnvironmentVariable("APPDATA", _root);
-        _templateDir = Path.Combine(_root, "templates", "archery-fast-query");
+        Environment.SetEnvironmentVariable("USERPROFILE", _root);
+        _templateDir = Path.Combine(_root, "templates", "archery-quick-query");
         _destDir = Path.Combine(_root, "dest");
-        _storePath = Path.Combine(_root, "fast-queries.json");
+        _storePath = Path.Combine(_root, ".config", "archery-cli", "quick-queries.json");
 
         Directory.CreateDirectory(Path.Combine(_templateDir, "reference"));
         File.WriteAllText(Path.Combine(_templateDir, "SKILL.md.template"), "count={{QUERY_COUNT}} names={{QUERY_NAMES}} at={{GENERATED_AT}}");
@@ -26,7 +26,7 @@ public class FastQuerySkillGeneratorTests : IDisposable
 
     public void Dispose()
     {
-        Environment.SetEnvironmentVariable("APPDATA", null);
+        Environment.SetEnvironmentVariable("USERPROFILE", null);
         if (Directory.Exists(_root))
             Directory.Delete(_root, recursive: true);
     }
@@ -35,7 +35,7 @@ public class FastQuerySkillGeneratorTests : IDisposable
     public void GenerateToDirectory_空库生成空catalog说明()
     {
         // Arrange
-        var generator = CreateGenerator(new FastQueryStore());
+        var generator = CreateGenerator(new QuickQueryStore());
 
         // Act
         generator.GenerateToDirectory(_templateDir, _destDir);
@@ -52,8 +52,8 @@ public class FastQuerySkillGeneratorTests : IDisposable
     public void GenerateToDirectory_多条目写入名称和SQL预览()
     {
         // Arrange
-        var store = new FastQueryStore();
-        store.Queries["hk023"] = new FastQueryEntry
+        var store = new QuickQueryStore();
+        store.Queries["hk023"] = new QuickQueryEntry
         {
             Name = "hk023",
             Description = "HK023",
@@ -70,27 +70,28 @@ public class FastQuerySkillGeneratorTests : IDisposable
         var catalog = File.ReadAllText(Path.Combine(_destDir, "reference", "catalog.md"));
         Assert.Contains("hk023", catalog);
         Assert.Contains("{{code}}", catalog);
-        Assert.Contains("archery fast-query hk023", catalog);
+        Assert.Contains("archery quick-query hk023", catalog);
     }
 
-    private FastQuerySkillGenerator CreateGenerator(FastQueryStore store)
+    private QuickQuerySkillGenerator CreateGenerator(QuickQueryStore store)
     {
+        Directory.CreateDirectory(Path.GetDirectoryName(_storePath)!);
         File.WriteAllText(_storePath, System.Text.Json.JsonSerializer.Serialize(store));
-        var service = new TestFastQueryService(_storePath);
-        return new FastQuerySkillGenerator { FastQueryService = service };
+        var service = new TestQuickQueryService(_storePath);
+        return new QuickQuerySkillGenerator { QuickQueryService = service };
     }
 
-    private sealed class TestFastQueryService(string storePath) : FastQueryService
+    private sealed class TestQuickQueryService(string storePath) : QuickQueryService
     {
         public override string GetStoreFilePath() => storePath;
 
-        public override FastQueryStore Load()
+        public override QuickQueryStore Load()
         {
             if (!File.Exists(storePath))
-                return new FastQueryStore();
+                return new QuickQueryStore();
             var json = File.ReadAllText(storePath);
-            return System.Text.Json.JsonSerializer.Deserialize<FastQueryStore>(json,
-                new System.Text.Json.JsonSerializerOptions { PropertyNameCaseInsensitive = true }) ?? new FastQueryStore();
+            return System.Text.Json.JsonSerializer.Deserialize<QuickQueryStore>(json,
+                new System.Text.Json.JsonSerializerOptions { PropertyNameCaseInsensitive = true }) ?? new QuickQueryStore();
         }
     }
 }

@@ -1,6 +1,7 @@
 using System.Text.Json;
 using System.Text.Encodings.Web;
 using Archery.Core.Crypto;
+using Archery.Core.Paths;
 
 namespace Archery.Core.Config;
 
@@ -9,16 +10,10 @@ public class ConfigService
     private static readonly JsonSerializerOptions JsonOptions = new() { WriteIndented = true, PropertyNameCaseInsensitive = true, Encoder = JavaScriptEncoder.UnsafeRelaxedJsonEscaping };
 
     public virtual string GetConfigFilePath()
-    {
-        var appData = Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData);
-        return Path.Combine(appData, "archery-cli", "config.enc.json");
-    }
+        => ArcheryPaths.GetConfigFilePath("config.enc.json");
 
     public virtual string GetConfigDir()
-    {
-        var appData = Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData);
-        return Path.Combine(appData, "archery-cli");
-    }
+        => ArcheryPaths.EnsureDirectory(ArcheryPaths.GetConfigDirectory());
 
     public virtual ArcheryConfig Load()
     {

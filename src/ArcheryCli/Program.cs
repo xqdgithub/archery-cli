@@ -1,6 +1,6 @@
 using Archery.Core.Auth;
 using Archery.Core.Config;
-using Archery.Core.FastQuery;
+using Archery.Core.QuickQuery;
 using Archery.Core.Query;
 using Archery.Core.Result;
 using Archery.Core.Display;
@@ -23,7 +23,7 @@ public static class Program
         var services = new ServiceCollection();
         services.AddSingleton<CookieCache>();
         services.AddSingleton<ConfigService>();
-        services.AddSingleton<FastQueryService>();
+        services.AddSingleton<QuickQueryService>();
         services.AddSingleton<ArcheryAuthService>();
         services.AddSingleton<ArcheryApiClient>();
         services.AddSingleton<ArcheryInstanceService>();
@@ -36,8 +36,8 @@ public static class Program
         services.AddSingleton<DisplayClient>();
         services.AddSingleton<DisplayServiceManager>();
         services.AddSingleton<QueryExecutionService>();
-        services.AddSingleton<FastQueryRunService>();
-        services.AddSingleton<FastQuerySkillGenerator>();
+        services.AddSingleton<QuickQueryRunService>();
+        services.AddSingleton<QuickQuerySkillGenerator>();
         services.AddSingleton<McpToolHandler>();
         var serviceProvider = services.BuildServiceProvider();
 

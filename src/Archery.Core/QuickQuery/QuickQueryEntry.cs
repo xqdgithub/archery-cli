@@ -1,8 +1,8 @@
 using Archery.Core.Config;
 
-namespace Archery.Core.FastQuery;
+namespace Archery.Core.QuickQuery;
 
-public class FastQueryEntry
+public class QuickQueryEntry
 {
     public string Name { get; set; } = "";
     public string Description { get; set; } = "";
@@ -18,8 +18,8 @@ public class FastQueryEntry
     public DateTime UpdatedAt { get; set; }
 }
 
-public class FastQueryStore
+public class QuickQueryStore
 {
     public int Version { get; set; } = 1;
-    public Dictionary<string, FastQueryEntry> Queries { get; set; } = new(StringComparer.Ordinal);
+    public Dictionary<string, QuickQueryEntry> Queries { get; set; } = new(StringComparer.Ordinal);
 }

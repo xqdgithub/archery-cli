@@ -10,7 +10,7 @@ description: Executes SQL queries against Archery instances via CLI. Use when th
 - 用户要执行 SQL 查库（通用场景）
 - 需要 JSON 结果、保存文件、或 Display 可视化
 
-**优先使用 `archery-fast-query`：** 若任务匹配本机已配置的快捷查询（见 `archery init` 部署的 catalog），优先 `archery fast-query run <name>`。
+**优先使用 `archery-quick-query`：** 若任务匹配本机已配置的快捷查询（见 `archery init` 部署的 catalog），优先 `archery quick-query run <name>`。
 
 **不知道实例名或库名片段时：** 先用 `archery-database-search`（模糊/正则，默认 `mysql` + `slave`）或 `archery-instance`（精确 `instance find`），再执行 query。
 

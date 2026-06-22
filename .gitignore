@@ -109,7 +109,7 @@ docs/superpowers/
 *.enc.json
 cookies.json
 .key_salt
-fast-queries.json
+quick-queries.json
 **/archery-cli/cache/
 **/archery-cli/results/
 

@@ -1,4 +1,4 @@
-using Archery.Core.FastQuery;
+using Archery.Core.QuickQuery;
 
 namespace Archery.Core.Tests;
 

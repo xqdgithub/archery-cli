@@ -1,6 +1,6 @@
 using System.Text.RegularExpressions;
 
-namespace Archery.Core.FastQuery;
+namespace Archery.Core.QuickQuery;
 
 public static partial class PlaceholderResolver
 {

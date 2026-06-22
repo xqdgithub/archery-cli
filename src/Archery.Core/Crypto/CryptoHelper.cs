@@ -1,4 +1,5 @@
 ﻿using System.Security.Cryptography;
+using Archery.Core.Paths;
 
 namespace Archery.Core.Crypto;
 
@@ -9,8 +10,7 @@ public static class CryptoHelper
     private static string GetSaltPath()
     {
         if (_saltPath is not null) return _saltPath;
-        var appData = Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData);
-        _saltPath = Path.Combine(appData, "archery-cli", "cache", ".key_salt");
+        _saltPath = ArcheryPaths.GetConfigFilePath(".key_salt");
         return _saltPath;
     }
 
