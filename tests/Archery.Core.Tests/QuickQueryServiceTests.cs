@@ -28,7 +28,7 @@ public class QuickQueryServiceTests : IDisposable
         var store = _service.Load();
 
         // Assert
-        Assert.Equal(2, store.Queries.Count);
+        Assert.Equal(3, store.Queries.Count);
         Assert.Equal(1, store.Version);
         Assert.True(File.Exists(_service.GetStoreFilePath()));
     }
@@ -45,7 +45,7 @@ public class QuickQueryServiceTests : IDisposable
         var loaded = _service.Load();
 
         // Assert
-        Assert.Equal(3, loaded.Queries.Count);
+        Assert.Equal(4, loaded.Queries.Count);
         Assert.Equal("hk023", loaded.Queries["hk023"].Name);
         Assert.Equal("INST", loaded.Queries["hk023"].InstanceName);
     }
@@ -83,7 +83,7 @@ public class QuickQueryServiceTests : IDisposable
         _service.Remove(_service.Load(), "temp");
 
         // Assert
-        Assert.Equal(2, _service.Load().Queries.Count);
+        Assert.Equal(3, _service.Load().Queries.Count);
     }
 
     [Fact]
@@ -109,13 +109,21 @@ public class QuickQueryServiceTests : IDisposable
         var ensured = _service.EnsureDefaults(store);
 
         // Assert
-        Assert.Equal(2, ensured.Queries.Count);
+        Assert.Equal(3, ensured.Queries.Count);
         Assert.True(ensured.Queries.ContainsKey(QuickQueryDefaults.PmsHotelDbName));
         Assert.True(ensured.Queries.ContainsKey(QuickQueryDefaults.ReportDocumentSourceName));
+        Assert.True(ensured.Queries.ContainsKey(QuickQueryDefaults.AlertOverviewName));
         Assert.Contains("{{hotel}}", ensured.Queries[QuickQueryDefaults.PmsHotelDbName].SqlContent);
         Assert.Contains("{{code}}", ensured.Queries[QuickQueryDefaults.ReportDocumentSourceName].SqlContent);
+        var alertEntry = ensured.Queries[QuickQueryDefaults.AlertOverviewName];
+        Assert.Contains("{{timeStart}}", alertEntry.SqlContent);
+        Assert.Contains("{{timeEnd}}", alertEntry.SqlContent);
+        Assert.Contains("alert_group_id in (9,17)", alertEntry.SqlContent);
+        Assert.Equal("RZ_BJ_OPS_ADMIN", alertEntry.InstanceName);
+        Assert.Equal("devops_center", alertEntry.DbName);
         Assert.Equal(100, ensured.Queries[QuickQueryDefaults.PmsHotelDbName].LimitNumber);
         Assert.Equal(100, ensured.Queries[QuickQueryDefaults.ReportDocumentSourceName].LimitNumber);
+        Assert.Equal(100, alertEntry.LimitNumber);
     }
 
     [Fact]
@@ -143,6 +151,7 @@ public class QuickQueryServiceTests : IDisposable
         // Assert
         Assert.Equal("CUSTOM", ensured.Queries[QuickQueryDefaults.PmsHotelDbName].InstanceName);
         Assert.True(ensured.Queries.ContainsKey(QuickQueryDefaults.ReportDocumentSourceName));
+        Assert.True(ensured.Queries.ContainsKey(QuickQueryDefaults.AlertOverviewName));
     }
 
     private static QuickQueryEntry CreateEntry(string name) => new()

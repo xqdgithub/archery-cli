@@ -161,6 +161,11 @@ archery quick-query add my-report \
 archery quick-query ls
 archery quick-query my-report --param code=HK023 --file
 
+# 内置快捷查询：pms-hotel-db、report-document-source、alert-overview
+archery quick-query alert-overview \
+  --param "timeStart=2026-06-16 00:00:00" \
+  --param "timeEnd=2026-06-16 23:59:59" --full
+
 # 刷新 Agent skill（动态 catalog）
 archery init --force
 ```
@@ -228,8 +233,7 @@ archery init --force          # 覆盖已存在的 skill
 | `archery-workflow` | SQL 工单 |
 | `archery-sql-audit` | SQL 检查/审核与历史 |
 | `archery-query` | 通用 SQL 查询 |
-| `archery-quick-query` | 快捷查询（init 时动态生成） |
-| `archery-alert` | 告警总览 |
+| `archery-quick-query` | 快捷查询（init 时动态生成，含内置告警总览 `alert-overview`） |
 | `archery-display` | Display 服务与可视化 |
 
 ## CLI 命令参考
@@ -244,11 +248,10 @@ archery init --force          # 覆盖已存在的 skill
 | `archery sql check/review` | SQL 检查/审核 |
 | `archery history ls` | 查询历史 |
 | `archery workflow ls/show/check/submit` | SQL 工单 |
-| `archery quick-query` | 快捷查询 (ls/add/set/remove/run) |
+| `archery quick-query` | 快捷查询 (ls/add/set/remove/run)，内置告警总览 `alert-overview` |
 | `archery instance databases` | 列出实例下数据库 |
 | `archery instance table-schema` | 查看表结构 |
 | `archery database search` | 搜索数据库 |
-| `archery alert` | 告警总览 |
 | `archery display` | 推送结果至 Display |
 | `archery serve` | 启动 Display（`--embed` 内嵌） |
 | `archery mcp` | MCP Server（stdio） |

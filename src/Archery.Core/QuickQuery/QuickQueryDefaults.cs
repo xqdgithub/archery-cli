@@ -6,11 +6,13 @@ public static class QuickQueryDefaults
 {
     public const string PmsHotelDbName = "pms-hotel-db";
     public const string ReportDocumentSourceName = "report-document-source";
+    public const string AlertOverviewName = "alert-overview";
 
     public static IReadOnlyList<string> BuiltinNames { get; } =
     [
         PmsHotelDbName,
-        ReportDocumentSourceName
+        ReportDocumentSourceName,
+        AlertOverviewName
     ];
 
     public static IReadOnlyList<QuickQueryEntry> CreateBuiltinEntries()
@@ -47,6 +49,41 @@ public static class QuickQueryDefaults
                 LimitNumber = 100,
                 DefaultOutputMode = OutputMode.Full,
                 DefaultDisplayTitle = "报表数据源",
+                CreatedAt = now,
+                UpdatedAt = now
+            },
+            new QuickQueryEntry
+            {
+                Name = AlertOverviewName,
+                Description = "查询告警总览（按时间范围统计告警）",
+                InstanceName = "RZ_BJ_OPS_ADMIN",
+                DbName = "devops_center",
+                SqlContent = """
+                    select * from
+                    (
+                        select dd.service_name,dd.class_name,dd.method_name,count(1) as 'count' from
+                        (
+                            SELECT
+                            CASE WHEN notice_content LIKE '%服务:%'
+                                 THEN TRIM(SUBSTRING_INDEX(SUBSTRING_INDEX(notice_content, '服务:', -1), ',', 1))
+                                 ELSE NULL END AS service_name,
+                            CASE WHEN notice_content LIKE '%类名:%'
+                                 THEN TRIM(SUBSTRING_INDEX(SUBSTRING_INDEX(notice_content, '类名:', -1), ',', 1))
+                                 ELSE NULL END AS class_name,
+                            CASE WHEN notice_content LIKE '%方法:%'
+                                 THEN TRIM(SUBSTRING_INDEX(SUBSTRING_INDEX(notice_content, '方法:', -1), ',', 1))
+                                 ELSE NULL END AS method_name
+                            FROM notice_item
+                            WHERE alert_group_id in (9,17)
+                            and _timestamp >= '{{timeStart}}'
+                            AND _timestamp <= '{{timeEnd}}'
+                        ) dd where dd.class_name<>'action-log-*'
+                        group by dd.service_name,dd.class_name,dd.method_name
+                    ) aa order by aa.count desc limit 100
+                    """,
+                LimitNumber = 100,
+                DefaultOutputMode = OutputMode.Full,
+                DefaultDisplayTitle = "告警总览",
                 CreatedAt = now,
                 UpdatedAt = now
             }

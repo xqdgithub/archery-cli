@@ -19,7 +19,7 @@ description: Executes SQL queries against Archery instances via CLI. Use when th
 **不要使用本 Skill：**
 
 - 报表 XML、`report_document`、`report_document_source`、报表元数据 → `archery-report-query`
-- 告警总览 → `archery-alert`
+- 告警总览 → 内置快捷查询 `alert-overview`（`archery quick-query alert-overview`）
 - 仅启动 Display → `archery-display`
 
 ## 命令速查

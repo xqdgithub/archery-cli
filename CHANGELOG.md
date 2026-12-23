@@ -4,6 +4,16 @@
 
 ## [Unreleased]
 
+### Added
+
+- 内置快捷查询 `alert-overview`：按时间范围查询告警总览，参数 `timeStart` / `timeEnd`
+
+### Removed
+
+- 移除 `archery alert` 命令，告警总览改由 `archery quick-query alert-overview` 提供
+- 移除 MCP 工具 `queryAlertByTimeRange`
+- 移除 bundled skill `archery-alert`
+
 ## [1.0.0] - 2026-06-22
 
 首个公开发布版本。面向 [Archery](https://github.com/hhyo/Archery) SQL 审核平台的 CLI 工具，集成 Blazor 可视化展示与 MCP Server，支持 AI Agent 工作流。

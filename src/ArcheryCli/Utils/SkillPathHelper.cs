@@ -7,7 +7,6 @@ public static class SkillPathHelper
         "archery-config",
         "archery-query",
         "archery-quick-query",
-        "archery-alert",
         "archery-display",
         "archery-instance",
         "archery-table-schema",

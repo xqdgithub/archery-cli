@@ -13,7 +13,7 @@ description: Manages Archery Display visualization service. Use when starting th
 
 **不要使用本 Skill：**
 
-- 查库并展示（用 `archery query --display` 或 `archery alert --display`）
+- 查库并展示（用 `archery query --display` 或 `archery quick-query alert-overview --display`）
 - 修改 Display URL（用 `archery config set --display-url`）
 
 ## 命令速查
@@ -41,7 +41,7 @@ archery display <文件路径> --custom-info env=prod --custom-info owner=team-a
 
 ## 自动启动
 
-`query --display` / `alert --display` / `display` 执行前自动检测 Display；不可达时尝试启动独立进程。
+`query --display` / `quick-query --display` / `display` 执行前自动检测 Display；不可达时尝试启动独立进程。
 
 ## 参考
 

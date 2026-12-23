@@ -14,12 +14,12 @@ description: Configures Archery CLI credentials and connection settings. Use whe
 **不要使用本 Skill：**
 
 - 执行 SQL 查询 → `archery-query`
-- 查询告警总览 → `archery-alert`
+- 查询告警总览 → 内置快捷查询 `alert-overview`（`archery quick-query alert-overview`）
 - 启动 Display 服务 → `archery-display`
 
 ## 前置条件
 
-执行 `query` / `alert` 前必须先完成 `config set`。
+执行 `query` / `quick-query` 前必须先完成 `config set`。
 
 ## 命令速查
 

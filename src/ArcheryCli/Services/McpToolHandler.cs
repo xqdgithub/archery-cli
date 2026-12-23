@@ -33,7 +33,6 @@ public class McpToolHandler
             return toolName switch
             {
                 "archeryQuery" => await HandleQueryAsync(args, config, password),
-                "queryAlertByTimeRange" => await HandleAlertAsync(args, config, password),
                 "getInstances" => await HandleGetInstancesAsync(args, config),
                 "getDatabases" => await HandleGetDatabasesAsync(args, config),
                 "getTables" => await HandleGetTablesAsync(args, config, password),
@@ -79,13 +78,6 @@ public class McpToolHandler
             LimitNumber = GetInt(args, "limitNumber", 100)
         };
         var result = await QueryService.QueryAsync(qp, config.Username, password);
-        var filePath = await ResultService.SaveResultAsync(result);
-        return JsonSerializer.Serialize(new { success = true, filePath, data = result }, CompactJsonOpts);
-    }
-
-    private async Task<string> HandleAlertAsync(JsonElement args, ArcheryConfig config, string password)
-    {
-        var result = await QueryService.QueryAlertAsync(GetStr(args, "timeStart"), GetStr(args, "timeEnd"), config.Username, password);
         var filePath = await ResultService.SaveResultAsync(result);
         return JsonSerializer.Serialize(new { success = true, filePath, data = result }, CompactJsonOpts);
     }

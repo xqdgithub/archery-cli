@@ -22,19 +22,6 @@ public class ArcheryQueryService
         }, username, password);
     }
 
-    public async Task<QueryResponse> QueryAlertAsync(string timeStart, string timeEnd, string username, string password)
-    {
-        var sql = AlertQueryTemplate.Build(timeStart, timeEnd);
-        var queryParams = new QueryParams
-        {
-            InstanceName = "RZ_BJ_OPS_ADMIN",
-            DbName = "devops_center",
-            SqlContent = sql,
-            LimitNumber = 100
-        };
-        return await QueryAsync(queryParams, username, password);
-    }
-
     private async Task<QueryResponse> ExecuteQueryAsync(QueryParams queryParams, string cookie)
     {
         var sql = SqlSafetyHelper.PrepareSql(queryParams.SqlContent, queryParams.LimitNumber);

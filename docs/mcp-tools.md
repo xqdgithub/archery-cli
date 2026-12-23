@@ -22,7 +22,6 @@
 | 工具 | 说明 | 对应 Skill |
 |------|------|------------|
 | `archeryQuery` | 执行 SQL 查询 | `archery-query` |
-| `queryAlertByTimeRange` | 查询告警总览 | `archery-alert` |
 | `archeryDisplay` | 推送结果到 Display | `archery-display` |
 | `getInstances` | 列出缓存实例 | `archery-instance` |
 | `getDatabases` | 列出实例下的库 | `archery-instance` |
@@ -55,13 +54,6 @@
 | `schemaName` | 否 | `""` | Schema |
 | `tableName` | 否 | `""` | 表名 |
 | `limitNumber` | 否 | `100` | 行数上限 |
-
-### queryAlertByTimeRange
-
-| 参数 | 必填 | 说明 |
-|------|------|------|
-| `timeStart` | 是 | 开始时间 |
-| `timeEnd` | 是 | 结束时间 |
 
 ---
 

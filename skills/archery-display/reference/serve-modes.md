@@ -28,7 +28,7 @@ archery serve
 archery config set --display-url http://localhost:5100
 ```
 
-## query/alert 的 --display 与 serve 关系
+## query/quick-query 的 --display 与 serve 关系
 
 - `--display` 会先检测 Display 是否可达（`/health`）
 - 不可达时自动尝试启动独立进程 `archery-display.exe`

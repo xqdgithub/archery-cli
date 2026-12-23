@@ -158,7 +158,6 @@ public partial class McpCommand : ICommand
     private static object[] BuildToolList() =>
     [
         Tool("archeryQuery", "执行 SQL 查询", new { instanceName = Str("实例名称(可省略，按 dbName 从缓存解析)"), dbName = Str("数据库名"), sqlContent = Str("SQL"), limitNumber = Int(100) }, ["dbName", "sqlContent"]),
-        Tool("queryAlertByTimeRange", "查询告警总览", new { timeStart = Str("开始时间"), timeEnd = Str("结束时间") }, ["timeStart", "timeEnd"]),
         Tool("getInstances", "列出缓存中的实例", new { dbType = Str("数据库类型过滤") }, []),
         Tool("getDatabases", "列出实例下的库", new { instanceName = Str("实例名称") }, ["instanceName"]),
         Tool("getTables", "列出实例下数据库的表", new { instanceName = Str("实例名称(可省略，按 dbName 从缓存解析)"), dbName = Str("数据库名"), schemaName = Str("Schema"), resourceType = new { type = "string", @default = "table" } }, ["dbName"]),

@@ -33,7 +33,7 @@
 |------|------|------|
 | CLI 查询 | `archery query` | 执行 SQL，输出 JSON/文件路径/推送 Display |
 | CLI 配置 | `archery config` | 设置/查看/清除凭据 |
-| CLI 告警 | `archery alert` | 查询告警总览 |
+| CLI 快捷查询 | `archery quick-query` | 执行内置/自定义快捷查询（含告警总览 `alert-overview`） |
 | CLI 渲染 | `archery display` | 将文件/JSON 推送至 Display 服务 |
 | CLI MCP | `archery mcp` | 作为 MCP Server 运行（stdio transport） |
 | Display 独立 | `archery serve` | 启动独立 Display 服务进程 |
@@ -82,7 +82,6 @@ E:\Work\ai\console\archery-cli\
 │   │   │   └── ArcheryHttpClient.cs       # 带 Cookie/CSRF 的 HttpClient 工厂
 │   │   ├── Query\
 │   │   │   ├── ArcheryQueryService.cs     # POST /query/ 查询执行
-│   │   │   ├── AlertQueryTemplate.cs      # 告警 SQL 模板 + 参数替换
 │   │   │   └── QueryResultParser.cs       # 响应解析
 │   │   ├── Crypto\
 │   │   │   ├── CryptoHelper.cs            # AES-256 + DPAPI 分层加密
@@ -110,7 +109,7 @@ E:\Work\ai\console\archery-cli\
 │   │   │   ├── ConfigGetCommand.cs        # archery config get
 │   │   │   ├── ConfigClearCommand.cs      # archery config clear
 │   │   │   ├── QueryCommand.cs            # archery query (核心查询命令)
-│   │   │   ├── AlertCommand.cs            # archery alert
+│   │   │   ├── QuickQueryCommands.cs      # archery quick-query
 │   │   │   ├── DisplayCommand.cs          # archery display (推送渲染)
 │   │   │   ├── ServeCommand.cs            # archery serve [--embed]
 │   │   │   └── McpCommand.cs              # archery mcp (MCP Server 模式)
@@ -534,9 +533,8 @@ archery
 │               [--title <title>]            # Display 模式下 Tab 标题
 │               [--custom-info <key=value>]  # 自定义额外信息，可多次传入
 │               例: --custom-info 来源=MCP --custom-info 环境=生产
-├── alert        <timeStart> <timeEnd>
-│               [--full | --file | --display]
-│               [--session-id <sessionId>] [--title <title>]
+├── quick-query  <name> [--param key=value] [--full | --file | --display]
+│               # 内置 alert-overview 查询告警总览（占位符 timeStart / timeEnd）
 ├── display      <filepath-or-json>
 │               [--session-id <sessionId>] [--title <title>]
 │               [--custom-info <key=value>]
@@ -1124,8 +1122,7 @@ public class McpServerHost
 {
     // 注册的 MCP 工具:
     // 1. archeryQuery    — SQL 查询 (与现有 MCP 一致)
-    // 2. queryAlertByTimeRange — 告警查询
-    // 3. archeryDisplay  — 推送结果到 Display 服务
+    // 2. archeryDisplay  — 推送结果到 Display 服务
     
     // 关键设计:
     // - MCP 模式使用已持久化的配置（无需 env 传递）
@@ -1155,15 +1152,6 @@ public class McpServerHost
         "schemaName": { "type": "string", "default": "" },
         "tableName": { "type": "string", "default": "" },
         "limitNumber": { "type": "integer", "default": 100, "minimum": 1, "maximum": 10000 },
-        "outputMode": { "type": "string", "enum": ["full", "file"], "default": "file" }
-      }
-    },
-    {
-      "name": "queryAlertByTimeRange",
-      "description": "查询告警总览",
-      "inputSchema": {
-        "timeStart": { "type": "string" },
-        "timeEnd": { "type": "string" },
         "outputMode": { "type": "string", "enum": ["full", "file"], "default": "file" }
       }
     },

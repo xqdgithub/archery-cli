@@ -15,11 +15,11 @@ description: >
 - 用户意图匹配已保存的快捷查询名称或描述
 - 需要一键执行预置 SQL（含占位符 `--param`）
 - 已知查询名，无需手写完整 `archery query` 参数
+- 告警总览：使用内置快捷查询 `alert-overview`（`archery quick-query alert-overview --param timeStart=... --param timeEnd=...`）
 
 **不要使用本 Skill：**
 
 - 任意临时 SQL → `archery-query`
-- 告警总览 → `archery-alert`
 
 ## 命令速查
 
