@@ -1,4 +1,4 @@
-#!/usr/bin/env pwsh
+﻿#!/usr/bin/env pwsh
 <#
 .SYNOPSIS
     安装 Archery CLI 到本地系统
@@ -45,10 +45,13 @@ if ($Uninstall) {
     
     # 从 PATH 移除
     $userPath = [Environment]::GetEnvironmentVariable("Path", "User")
-    if ($userPath -like "*$InstallDir*") {
-        $newPath = ($userPath -split ';' | Where-Object { $_ -ne $InstallDir }) -join ';'
-        [Environment]::SetEnvironmentVariable("Path", $newPath, "User")
-        Write-Host "Removed from PATH: $InstallDir" -ForegroundColor Green
+    if ($userPath) {
+        $entries = @($userPath -split ';' | Where-Object { $_ })
+        $remaining = @($entries | Where-Object { $_.TrimEnd('\') -ine $InstallDir.TrimEnd('\') })
+        if ($remaining.Count -ne $entries.Count) {
+            [Environment]::SetEnvironmentVariable("Path", ($remaining -join ';'), "User")
+            Write-Host "Removed from PATH: $InstallDir" -ForegroundColor Green
+        }
     }
     
     Write-Host "Uninstall complete!" -ForegroundColor Green
@@ -91,24 +94,12 @@ if (-not (Test-Path $InstallDir)) {
 # 复制文件
 Write-Host "Copying files..." -ForegroundColor Yellow
 
-# 复制主程序和 Display 服务
+# 复制主程序
 Copy-Item $SourceExe $InstallDir -Force
 
-# 复制 archery-display.exe（独立进程模式需要）
-$displayExe = Join-Path $Source "archery-display.exe"
-if (Test-Path $displayExe) {
-    Copy-Item $displayExe $InstallDir -Force
-    Write-Host "  Copied: archery-display.exe" -ForegroundColor Gray
-}
-
-# 复制必要的支持文件
+# 复制必要的支持文件（仅 CLI 所需）
 $filesToCopy = @(
-    "skills",
-    "wwwroot",
-    "appsettings.json",
-    "appsettings.Development.json",
-    "*.runtimeconfig.json",
-    "*.staticwebassets.endpoints.json"
+    "skills"
 )
 
 foreach ($file in $filesToCopy) {
@@ -123,8 +114,9 @@ Write-Host "Files copied to: $InstallDir" -ForegroundColor Green
 
 # 添加到 PATH
 $userPath = [Environment]::GetEnvironmentVariable("Path", "User")
-if ($userPath -notlike "*$InstallDir*") {
-    $newPath = "$userPath;$InstallDir"
+$alreadyInPath = @($userPath -split ';' | Where-Object { $_.TrimEnd('\') -ieq $InstallDir.TrimEnd('\') }).Count -gt 0
+if (-not $alreadyInPath) {
+    $newPath = if ([string]::IsNullOrWhiteSpace($userPath)) { $InstallDir } else { "$userPath;$InstallDir" }
     [Environment]::SetEnvironmentVariable("Path", $newPath, "User")
     Write-Host "Added to PATH: $InstallDir" -ForegroundColor Green
 } else {

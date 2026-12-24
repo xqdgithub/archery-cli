@@ -48,4 +48,4 @@ if [ ! -f "$INSTALLER" ]; then
     exit 1
 fi
 
-exec "$INSTALLER" "$@"
+exec bash "$INSTALLER" "$@"

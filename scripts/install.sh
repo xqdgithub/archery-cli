@@ -14,7 +14,6 @@ INSTALL_DIR="$HOME/.local/share/archery-cli"
 BIN_DIR="$HOME/.local/bin"
 BIN_LINK="$BIN_DIR/archery"
 EXE_NAME="archery"
-DISPLAY_NAME="archery-display"
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 PROJECT_ROOT="$(dirname "$SCRIPT_DIR")"
 
@@ -85,14 +84,9 @@ echo "Copying files..."
 cp "$SOURCE_EXE" "$INSTALL_DIR/"
 chmod +x "$INSTALL_DIR/$EXE_NAME"
 
-if [ -f "$SOURCE/$DISPLAY_NAME" ]; then
-    cp "$SOURCE/$DISPLAY_NAME" "$INSTALL_DIR/"
-    chmod +x "$INSTALL_DIR/$DISPLAY_NAME"
-    echo "  Copied: $DISPLAY_NAME"
-fi
-
-for item in skills wwwroot appsettings.json appsettings.Development.json; do
+for item in skills; do
     if [ -e "$SOURCE/$item" ]; then
+        rm -rf "$INSTALL_DIR/$item"
         cp -r "$SOURCE/$item" "$INSTALL_DIR/"
         echo "  Copied: $item"
     fi
@@ -104,6 +98,14 @@ for f in "$SOURCE"/*.runtimeconfig.json "$SOURCE"/*.staticwebassets.endpoints.js
         echo "  Copied: $(basename "$f")"
     fi
 done
+
+# macOS: 移除从其他平台/网络传输带来的隔离属性，并 ad-hoc 签名（Apple Silicon 必需）
+if [ "$OS" = "darwin" ]; then
+    xattr -dr com.apple.quarantine "$INSTALL_DIR" 2>/dev/null || true
+    if command -v codesign >/dev/null 2>&1; then
+        codesign --force --sign - "$INSTALL_DIR/$EXE_NAME" >/dev/null 2>&1 || true
+    fi
+fi
 
 ln -sf "$INSTALL_DIR/$EXE_NAME" "$BIN_LINK"
 
