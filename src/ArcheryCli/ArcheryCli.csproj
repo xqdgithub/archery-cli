@@ -1,13 +1,12 @@
-﻿<Project Sdk="Microsoft.NET.Sdk.Web">
+﻿<Project Sdk="Microsoft.NET.Sdk">
 
   <ItemGroup>
     <ProjectReference Include="..\Archery.Core\Archery.Core.csproj" />
-    <!-- Embed 模式需要引用 ArcheryDisplay 的 Blazor 组件和 DI 服务 -->
-    <ProjectReference Include="..\ArcheryDisplay\ArcheryDisplay.csproj" />
   </ItemGroup>
 
   <ItemGroup>
     <PackageReference Include="CliFx" Version="3.0.0" />
+    <PackageReference Include="Microsoft.Extensions.DependencyInjection" Version="10.0.9" />
   </ItemGroup>
 
   <PropertyGroup>
@@ -23,7 +22,7 @@
     <IncludeNativeLibrariesForSelfExtract>true</IncludeNativeLibrariesForSelfExtract>
     <EnableCompressionInSingleFile>true</EnableCompressionInSingleFile>
     
-    <!-- 优化配置 - Blazor 项目不建议 Trim，可能导致反射问题 -->
+    <!-- 优化配置 - 暂不启用 Trim，避免反射相关兼容问题 -->
     <!-- <PublishTrimmed>true</PublishTrimmed> -->
     <!-- <TrimMode>partial</TrimMode> -->
     

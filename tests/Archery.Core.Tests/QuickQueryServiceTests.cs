@@ -93,10 +93,38 @@ public class QuickQueryServiceTests : IDisposable
     }
 
     [Fact]
-    public void ParseOutputMode_解析三种模式()
+    public void ParseOutputMode_解析full和file()
     {
         Assert.Equal(OutputMode.File, QuickQueryService.ParseOutputMode("file"));
-        Assert.Equal(OutputMode.Display, QuickQueryService.ParseOutputMode("DISPLAY"));
+        Assert.Equal(OutputMode.Full, QuickQueryService.ParseOutputMode("FULL"));
+        Assert.Throws<ArgumentException>(() => QuickQueryService.ParseOutputMode("display"));
+    }
+
+    [Fact]
+    public void EnsureDefaults_旧Display默认输出降级为Full()
+    {
+        // Arrange
+        var store = new QuickQueryStore
+        {
+            Queries =
+            {
+                ["legacy"] = new QuickQueryEntry
+                {
+                    Name = "legacy",
+                    Description = "legacy",
+                    InstanceName = "INST",
+                    DbName = "db1",
+                    SqlContent = "SELECT 1",
+                    DefaultOutputMode = (OutputMode)2 // 旧版 Display
+                }
+            }
+        };
+
+        // Act
+        var ensured = _service.EnsureDefaults(store);
+
+        // Assert
+        Assert.Equal(OutputMode.Full, ensured.Queries["legacy"].DefaultOutputMode);
     }
 
     [Fact]

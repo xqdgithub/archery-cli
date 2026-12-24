@@ -4,18 +4,17 @@
 [![.NET](https://img.shields.io/badge/.NET-10.0-512BD4)](https://dotnet.microsoft.com/)
 [![Release](https://img.shields.io/github/v/release/xqdgithub/archery-cli)](https://github.com/xqdgithub/archery-cli/releases)
 
-基于 .NET 10 的 [Archery](https://github.com/hhyo/Archery) SQL 审核平台 CLI 工具，附带 Blazor 可视化展示服务与 MCP Server，适用于终端查询、浏览器可视化及 AI Agent 集成。
+基于 .NET 10 的 [Archery](https://github.com/hhyo/Archery) SQL 审核平台 CLI 工具，附带 MCP Server，适用于终端查询及 AI Agent 集成。仓库中的 `ArcheryDisplay` 为独立的 Blazor 可视化项目（不由 CLI 提供）。
 
-**English:** A cross-platform CLI for [Archery](https://github.com/hhyo/Archery) with embedded Blazor visualization and MCP server support for AI agents.
+**English:** A cross-platform CLI for [Archery](https://github.com/hhyo/Archery) with MCP server support for AI agents. The `ArcheryDisplay` project is a standalone Blazor visualization app, not embedded in the CLI.
 
 ## 特性
 
-- **SQL 查询** — Full JSON / 文件 / Display 浏览器可视化三种输出
+- **SQL 查询** — Full JSON / 文件两种输出
 - **实例目录** — 实例/库缓存、表结构、按库反查、模糊/正则搜索
 - **SQL 工单** — 检查、审核、提交与历史查询
 - **快捷查询** — 命名模板 + 参数替换，自动生成 Agent Skill catalog
-- **Embed Display** — 单进程启动 CLI + Blazor 可视化（`archery serve --embed`）
-- **MCP Server** — stdio JSON-RPC，18+ 工具供 Cursor 等 AI 工具调用
+- **MCP Server** — stdio JSON-RPC，17 个工具供 Cursor 等 AI 工具调用
 - **Agent Skills** — `archery init` 一键部署 bundled skills
 - **跨平台单文件** — Windows / Linux / macOS（x64 & arm64），无需安装 .NET 运行时
 - **凭据加密** — Windows DPAPI / Linux·macOS AES-256-GCM
@@ -28,14 +27,12 @@
 │                                                                  │
 │  ┌──────────────┐     ┌──────────────┐     ┌──────────────┐     │
 │  │  ArcheryCli  │────▶│ Archery.Core │◀────│ArcheryDisplay│     │
-│  │  (CLI 入口)  │     │  (共享核心)   │     │(Blazor 展示) │     │
+│  │  (CLI 入口)  │     │  (共享核心)   │     │(独立 Blazor) │     │
 │  │  - CliFx     │     │  - Auth      │     │  - AntDesign │     │
 │  │  - MCP 模式  │     │  - Query     │     │  - SignalR   │     │
-│  │  - Embed模式 │     │  - Crypto    │     │  - REST API  │     │
-│  └──────┬───────┘     └──────────────┘     └──────┬───────┘     │
-│         │                                         │             │
-│         └── HTTP /api/render + SignalR ───────────▶│             │
-│         └── Embed 同进程 ─────────────────────────▶│             │
+│  │              │     │  - Crypto    │     │  - REST API  │     │
+│  └──────────────┘     │  - Models    │     └──────────────┘     │
+│                       └──────────────┘                          │
 └─────────────────────────────────────────────────────────────────┘
 ```
 
@@ -113,7 +110,7 @@ dotnet publish src/ArcheryCli -c Release -r linux-x64 --self-contained \
 | macOS x64 | `osx-x64` | `archery` |
 | macOS arm64 | `osx-arm64` | `archery` |
 
-产物为单文件自包含可执行程序（含 Archery.Core、ArcheryDisplay、.NET Runtime），无需安装 .NET SDK。
+产物为单文件自包含可执行程序（含 Archery.Core、.NET Runtime），无需安装 .NET SDK。
 
 ## 快速开始
 
@@ -127,12 +124,8 @@ archery config get
 # 3. 执行查询
 archery query --instance MY_INSTANCE --db my_db --sql "SELECT 1" --full
 
-# 4. 启动 Display（Embed 模式，推荐）
-archery serve --embed
-
-# 5. 推送可视化
-archery query --instance MY_INSTANCE --db my_db --sql "SELECT * FROM users LIMIT 10" \
-  --display --title "Users"
+# 4. 保存结果到文件
+archery query --instance MY_INSTANCE --db my_db --sql "SELECT * FROM users LIMIT 10" --file
 ```
 
 ### 开发模式
@@ -155,8 +148,7 @@ archery quick-query add my-report \
   --instance MY_INSTANCE \
   --db my_db \
   --sql "SELECT * FROM report WHERE code='{{code}}' LIMIT 100" \
-  --output display \
-  --title "Report"
+  --output file
 
 archery quick-query ls
 archery quick-query my-report --param code=HK023 --file
@@ -234,7 +226,6 @@ archery init --force          # 覆盖已存在的 skill
 | `archery-sql-audit` | SQL 检查/审核与历史 |
 | `archery-query` | 通用 SQL 查询 |
 | `archery-quick-query` | 快捷查询（init 时动态生成，含内置告警总览 `alert-overview`） |
-| `archery-display` | Display 服务与可视化 |
 
 ## CLI 命令参考
 
@@ -252,8 +243,6 @@ archery init --force          # 覆盖已存在的 skill
 | `archery instance databases` | 列出实例下数据库 |
 | `archery instance table-schema` | 查看表结构 |
 | `archery database search` | 搜索数据库 |
-| `archery display` | 推送结果至 Display |
-| `archery serve` | 启动 Display（`--embed` 内嵌） |
 | `archery mcp` | MCP Server（stdio） |
 | `archery init` | 部署 Agent Skills |
 
@@ -263,9 +252,10 @@ archery init --force          # 覆盖已存在的 skill
 |------|------|------|
 | Full | `--full` | stdout 完整 JSON |
 | File | `--file` | 结果文件路径 |
-| Display | `--display` | FilePath + SessionId + URL，并打开浏览器 |
 
-## Display API
+## ArcheryDisplay（独立项目）
+
+`src/ArcheryDisplay` 保留为独立 Blazor 项目，可通过 `dotnet run --project src/ArcheryDisplay` 或单独发布运行，CLI 不再内置 `serve` / `display` 命令与 `--display` 输出。
 
 | Method | Path | 说明 |
 |--------|------|------|
@@ -282,7 +272,7 @@ archery init --force          # 覆盖已存在的 skill
 |----|------|
 | CLI | .NET 10 + CliFx 3.0 |
 | Core | .NET 10 classlib |
-| Display | Blazor Server + Ant Design 1.6 + SignalR |
+| Display（独立项目） | Blazor Server + Ant Design 1.6 + SignalR |
 | Export | MiniExcel 1.44 |
 | Crypto | DPAPI + AES-256-GCM |
 

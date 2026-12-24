@@ -20,7 +20,11 @@ public class ConfigService
         var path = GetConfigFilePath();
         if (!File.Exists(path)) return new ArcheryConfig();
         var json = File.ReadAllText(path);
-        return JsonSerializer.Deserialize<ArcheryConfig>(json, JsonOptions) ?? new ArcheryConfig();
+        var config = JsonSerializer.Deserialize<ArcheryConfig>(json, JsonOptions) ?? new ArcheryConfig();
+        // 兼容旧配置：原 Display 输出模式已移除，加载时降级为 Full
+        if (!Enum.IsDefined(config.DefaultOutputMode))
+            config.DefaultOutputMode = OutputMode.Full;
+        return config;
     }
 
     public virtual void Save(ArcheryConfig config)

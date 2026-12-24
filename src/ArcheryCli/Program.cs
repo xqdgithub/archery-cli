@@ -3,7 +3,6 @@ using Archery.Core.Config;
 using Archery.Core.QuickQuery;
 using Archery.Core.Query;
 using Archery.Core.Result;
-using Archery.Core.Display;
 using Archery.Core.Api;
 using Archery.Core.Instance;
 using Archery.Core.History;
@@ -33,8 +32,6 @@ public static class Program
         services.AddSingleton<ArcheryWorkflowService>();
         services.AddSingleton<ArcheryQueryService>();
         services.AddSingleton<ResultService>();
-        services.AddSingleton<DisplayClient>();
-        services.AddSingleton<DisplayServiceManager>();
         services.AddSingleton<QueryExecutionService>();
         services.AddSingleton<QuickQueryRunService>();
         services.AddSingleton<QuickQuerySkillGenerator>();
@@ -60,7 +57,7 @@ public static class Program
             .RunAsync(args);
     }
 
-    private static void InjectRequiredProperties(ServiceProvider serviceProvider, object instance)
+    private static void InjectRequiredProperties(IServiceProvider serviceProvider, object instance)
     {
         var type = instance.GetType();
         foreach (var property in type.GetProperties().Where(p => p.CanWrite))

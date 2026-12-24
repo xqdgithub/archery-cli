@@ -103,7 +103,6 @@ public class QuickQuerySkillGenerator
             sb.AppendLine($"| DB | {entry.DbName} |");
             sb.AppendLine($"| 占位符 | {(placeholders.Count == 0 ? "(无)" : string.Join(", ", placeholders.Select(p => $"`{p}`")))} |");
             sb.AppendLine($"| 默认输出 | {output} |");
-            sb.AppendLine($"| 默认标题 | {entry.DefaultDisplayTitle ?? "-"} |");
             sb.AppendLine();
             sb.AppendLine("```bash");
             sb.AppendLine($"archery quick-query {entry.Name}{paramExample}");

@@ -33,18 +33,6 @@ public abstract class QueryOutputOptionsBase : ConnectionOptionsBase
 
     [CommandOption("file", Description = "保存到文件并输出路径")]
     public bool File { get; set; }
-
-    [CommandOption("display", Description = "推送 Display 服务")]
-    public bool Display { get; set; }
-
-    [CommandOption("title", Description = "Tab 标题")]
-    public string? Title { get; set; }
-
-    [CommandOption("session-id", Description = "更新已有 Tab")]
-    public string? SessionId { get; set; }
-
-    [CommandOption("custom-info", Description = "自定义额外信息 (key=value)")]
-    public IReadOnlyList<string>? CustomInfo { get; set; }
 }
 
 public abstract class QuickQueryManageOptionsBase : SqlOptionsBase
@@ -52,9 +40,6 @@ public abstract class QuickQueryManageOptionsBase : SqlOptionsBase
     [CommandOption("desc", Description = "描述")]
     public string? Desc { get; set; }
 
-    [CommandOption("output", Description = "默认输出: full, file, display")]
+    [CommandOption("output", Description = "默认输出: full, file")]
     public string? Output { get; set; }
-
-    [CommandOption("title", Description = "Display 默认 Tab 标题")]
-    public string? Title { get; set; }
 }

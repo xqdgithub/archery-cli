@@ -17,10 +17,6 @@ public sealed class QuickQueryRunOptions
     public IReadOnlyList<string>? Params { get; init; }
     public bool Full { get; init; }
     public bool File { get; init; }
-    public bool Display { get; init; }
-    public string? Title { get; init; }
-    public string? SessionId { get; init; }
-    public IReadOnlyList<string>? CustomInfo { get; init; }
 }
 
 public class QuickQueryRunService
@@ -52,19 +48,12 @@ public class QuickQueryRunService
             LimitNumber = options.Limit ?? entry.LimitNumber
         };
 
-        var title = options.Title ?? entry.DefaultDisplayTitle ?? $"快捷查询-{entry.Name}";
-
         await QueryExecutionService.ExecuteAsync(new QueryExecutionRequest
         {
             QueryParams = queryParams,
             Full = options.Full,
             File = options.File,
-            Display = options.Display,
-            EntryDefaultOutputMode = entry.DefaultOutputMode,
-            SessionId = options.SessionId,
-            Title = title,
-            CustomInfo = options.CustomInfo,
-            Source = "quick-query"
+            EntryDefaultOutputMode = entry.DefaultOutputMode
         }, console);
     }
 

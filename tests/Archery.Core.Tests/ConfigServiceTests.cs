@@ -23,7 +23,6 @@ public class ConfigServiceTests
         Assert.NotNull(config);
         Assert.Equal("localhost", config.Host);
         Assert.Equal("", config.Username);
-        Assert.Equal("http://localhost:5100", config.DisplayServiceUrl);
         Assert.Equal(OutputMode.Full, config.DefaultOutputMode);
     }
 
@@ -37,8 +36,7 @@ public class ConfigServiceTests
             EncryptedPassword = "testpass",  // 明文密码，Save 时会自动加密
             DefaultInstance = "RZ_BJ_OPS_ADMIN",
             DefaultDb = "devops_center",
-            DisplayServiceUrl = "http://localhost:5200",
-            DefaultOutputMode = OutputMode.Display
+            DefaultOutputMode = OutputMode.File
         };
 
         _service.Save(config);
@@ -48,10 +46,24 @@ public class ConfigServiceTests
         Assert.Equal("testuser", loaded.Username);
         Assert.Equal("RZ_BJ_OPS_ADMIN", loaded.DefaultInstance);
         Assert.Equal("devops_center", loaded.DefaultDb);
-        Assert.Equal("http://localhost:5200", loaded.DisplayServiceUrl);
-        Assert.Equal(OutputMode.Display, loaded.DefaultOutputMode);
+        Assert.Equal(OutputMode.File, loaded.DefaultOutputMode);
         // 密码已加密，不应等于原文
         Assert.NotEqual("testpass", loaded.EncryptedPassword);
+    }
+
+    [Fact]
+    public void 加载旧配置的Display输出模式时降级为Full()
+    {
+        var config = new ArcheryConfig
+        {
+            Username = "testuser",
+            DefaultOutputMode = (OutputMode)2 // 旧版 Display
+        };
+
+        _service.Save(config);
+        var loaded = _service.Load();
+
+        Assert.Equal(OutputMode.Full, loaded.DefaultOutputMode);
     }
 
     [Fact]

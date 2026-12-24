@@ -25,7 +25,7 @@ description: >
 
 ```bash
 # 执行（推荐）
-archery quick-query run <name> [--param key=value] [--full|--file|--display]
+archery quick-query run <name> [--param key=value] [--full|--file]
 
 # 简写
 archery quick-query <name> [--param key=value]

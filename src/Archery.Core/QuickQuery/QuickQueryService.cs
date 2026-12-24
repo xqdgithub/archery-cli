@@ -38,6 +38,16 @@ public class QuickQueryService
     public QuickQueryStore EnsureDefaults(QuickQueryStore store)
     {
         var changed = false;
+        // 兼容旧数据：原 Display 输出模式已移除，降级为 Full
+        foreach (var entry in store.Queries.Values)
+        {
+            if (entry.DefaultOutputMode.HasValue && !Enum.IsDefined(entry.DefaultOutputMode.Value))
+            {
+                entry.DefaultOutputMode = OutputMode.Full;
+                changed = true;
+            }
+        }
+
         foreach (var builtin in QuickQueryDefaults.CreateBuiltinEntries())
         {
             if (store.Queries.ContainsKey(builtin.Name))
@@ -83,8 +93,7 @@ public class QuickQueryService
         {
             "full" => OutputMode.Full,
             "file" => OutputMode.File,
-            "display" => OutputMode.Display,
-            _ => throw new ArgumentException($"无效的输出模式: {value}。可选: full, file, display")
+            _ => throw new ArgumentException($"无效的输出模式: {value}。可选: full, file")
         };
     }
 

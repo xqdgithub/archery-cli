@@ -95,7 +95,6 @@ public abstract partial class QuickQueryShowCommandBase : ICommand
         await console.Output.WriteLineAsync($"Table:       {entry.TableName}");
         await console.Output.WriteLineAsync($"Limit:       {entry.LimitNumber}");
         await console.Output.WriteLineAsync($"Output:      {entry.DefaultOutputMode?.ToString().ToLowerInvariant() ?? "-"}");
-        await console.Output.WriteLineAsync($"Title:       {entry.DefaultDisplayTitle ?? "-"}");
         await console.Output.WriteLineAsync($"Placeholders:{(placeholders.Count == 0 ? " (无)" : " " + string.Join(", ", placeholders))}");
         await console.Output.WriteLineAsync($"Created:     {entry.CreatedAt:yyyy-MM-dd HH:mm:ss}");
         await console.Output.WriteLineAsync($"Updated:     {entry.UpdatedAt:yyyy-MM-dd HH:mm:ss}");
@@ -114,7 +113,6 @@ public abstract partial class QuickQueryShowCommandBase : ICommand
 
         var outputFlag = entry.DefaultOutputMode switch
         {
-            Archery.Core.Config.OutputMode.Display => "--display",
             Archery.Core.Config.OutputMode.File => "--file",
             Archery.Core.Config.OutputMode.Full => "--full",
             _ => null
@@ -122,9 +120,6 @@ public abstract partial class QuickQueryShowCommandBase : ICommand
 
         if (outputFlag is not null)
             cmd = $"{cmd} {outputFlag}";
-
-        if (entry.DefaultOutputMode == Archery.Core.Config.OutputMode.Display && !string.IsNullOrWhiteSpace(entry.DefaultDisplayTitle))
-            cmd = $"{cmd} --title \"{entry.DefaultDisplayTitle}\"";
 
         return cmd;
     }
@@ -153,8 +148,7 @@ public abstract partial class QuickQueryAddCommandBase : QuickQueryManageOptions
             TableName = Table ?? "",
             SqlContent = Sql ?? "",
             LimitNumber = Limit ?? 100,
-            DefaultOutputMode = Output is null ? null : QuickQueryService.ParseOutputMode(Output),
-            DefaultDisplayTitle = Title
+            DefaultOutputMode = Output is null ? null : QuickQueryService.ParseOutputMode(Output)
         };
 
         QuickQueryService.Add(store, entry);
@@ -186,7 +180,6 @@ public abstract partial class QuickQuerySetCommandBase : QuickQueryManageOptions
             if (Table is not null) entry.TableName = Table;
             if (Limit.HasValue) entry.LimitNumber = Limit.Value;
             if (Output is not null) entry.DefaultOutputMode = QuickQueryService.ParseOutputMode(Output);
-            if (Title is not null) entry.DefaultDisplayTitle = Title;
         });
 
         await console.Output.WriteLineAsync($"快捷查询已更新: {Name}");
@@ -244,11 +237,7 @@ public abstract partial class QuickQueryRunCommandBase : QueryOutputOptionsBase,
             Limit = Limit,
             Params = Param,
             Full = Full,
-            File = File,
-            Display = Display,
-            Title = Title,
-            SessionId = SessionId,
-            CustomInfo = CustomInfo
+            File = File
         }, console);
     }
 }

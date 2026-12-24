@@ -21,8 +21,7 @@
 | `--schema` | 否 | Schema |
 | `--table` | 否 | 表名 |
 | `--limit` | 否 | 默认 100 |
-| `--output` | 否 | full / file / display |
-| `--title` | 否 | Display 默认标题 |
+| `--output` | 否 | full / file |
 
 ## 执行
 
@@ -37,7 +36,6 @@
 |------|------|
 | `--instance` / `--db` / `--sql` / `--schema` / `--table` / `--limit` | 运行时覆盖 |
 | `--param key=value` | 占位符参数，可多次 |
-| `--full` / `--file` / `--display` | 输出模式 |
-| `--title` / `--session-id` / `--custom-info` | Display 相关 |
+| `--full` / `--file` | 输出模式 |
 
-输出优先级：`--full|--file|--display` > 条目默认 > 全局 config 默认。
+输出优先级：`--full|--file` > 条目默认 > 全局 config 默认。

@@ -17,9 +17,6 @@ public partial class ConfigSetCommand : ICommand
     [CommandOption("password", Description = "登录密码")]
     public string? Password { get; set; }
 
-    [CommandOption("display-url", Description = "Display 服务地址")]
-    public string? DisplayUrl { get; set; }
-
     [CommandOption("default-instance", Description = "默认实例名")]
     public string? DefaultInstance { get; set; }
 
@@ -44,7 +41,6 @@ public partial class ConfigSetCommand : ICommand
         if (Host is not null) config.Host = Host;
         if (Username is not null) config.Username = Username;
         if (Password is not null) config.EncryptedPassword = Password;
-        if (DisplayUrl is not null) config.DisplayServiceUrl = DisplayUrl;
         if (DefaultInstance is not null) config.DefaultInstance = DefaultInstance;
         if (DefaultDb is not null) config.DefaultDb = DefaultDb;
         if (InstanceInclude is not null)

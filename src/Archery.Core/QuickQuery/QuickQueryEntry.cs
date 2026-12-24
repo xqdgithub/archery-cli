@@ -13,7 +13,6 @@ public class QuickQueryEntry
     public string SqlContent { get; set; } = "";
     public int LimitNumber { get; set; } = 100;
     public OutputMode? DefaultOutputMode { get; set; }
-    public string? DefaultDisplayTitle { get; set; }
     public DateTime CreatedAt { get; set; }
     public DateTime UpdatedAt { get; set; }
 }

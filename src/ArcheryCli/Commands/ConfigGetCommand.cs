@@ -19,7 +19,6 @@ public partial class ConfigGetCommand : ICommand
         await console.Output.WriteLineAsync("Host:              " + config.Host);
         await console.Output.WriteLineAsync("Username:          " + config.Username);
         await console.Output.WriteLineAsync("Password:          " + (ShowPassword ? ConfigService.GetDecryptedPassword(config) : "****"));
-        await console.Output.WriteLineAsync("DisplayServiceUrl: " + config.DisplayServiceUrl);
         await console.Output.WriteLineAsync("DefaultInstance:   " + config.DefaultInstance);
         await console.Output.WriteLineAsync("DefaultDb:         " + config.DefaultDb);
         await console.Output.WriteLineAsync("DefaultOutputMode: " + config.DefaultOutputMode);

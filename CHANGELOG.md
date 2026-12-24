@@ -8,6 +8,12 @@
 
 - 内置快捷查询 `alert-overview`：按时间范围查询告警总览，参数 `timeStart` / `timeEnd`
 
+### Changed
+
+- CLI 剥离 Display 功能：移除 `display` / `serve` 命令、`--display` / `--session-id` / `--title` / `--custom-info` 选项、MCP `archeryDisplay` 工具、`archery-display` skill 及 `DisplayServiceUrl` 配置
+- 旧配置或快捷查询中保存的 Display 输出模式在加载时自动降级为 Full
+- `src/ArcheryDisplay` 保留为独立项目，不再由 CLI 内置
+
 ### Removed
 
 - 移除 `archery alert` 命令，告警总览改由 `archery quick-query alert-overview` 提供

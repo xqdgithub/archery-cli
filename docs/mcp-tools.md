@@ -22,7 +22,6 @@
 | 工具 | 说明 | 对应 Skill |
 |------|------|------------|
 | `archeryQuery` | 执行 SQL 查询 | `archery-query` |
-| `archeryDisplay` | 推送结果到 Display | `archery-display` |
 | `getInstances` | 列出缓存实例 | `archery-instance` |
 | `getDatabases` | 列出实例下的库 | `archery-instance` |
 | `getTables` | 列出库下的表 | `archery-instance` |
@@ -203,15 +202,3 @@
 | 参数 | 必填 | 说明 |
 |------|------|------|
 | `workflowId` | 是 | 工单 ID |
-
----
-
-## Display
-
-### archeryDisplay
-
-| 参数 | 必填 | 说明 |
-|------|------|------|
-| `filePath` | 是 | 结果文件路径 |
-| `sessionId` | 否 | 更新已有 Tab |
-| `title` | 否 | Tab 标题 |

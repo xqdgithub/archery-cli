@@ -13,17 +13,13 @@
 │                    Archery CLI 生态系统                       │
 │                                                              │
 │  ┌──────────────┐     ┌──────────────┐     ┌──────────────┐ │
-│  │  ArcheryCli  │────→│ Archery.Core │────→│ArcheryDisplay│ │
-│  │  (CLI 入口)  │     │  (共享核心)   │     │(Blazor 展示) │ │
+│  │  ArcheryCli  │────→│ Archery.Core │◀────│ArcheryDisplay│ │
+│  │  (CLI 入口)  │     │  (共享核心)   │     │(独立 Blazor) │ │
 │  │  - CliFx     │     │  - Auth      │     │  - Antd      │ │
 │  │  - MCP 模式  │     │  - Query     │     │  - SignalR   │ │
-│  │  - Embed模式 │     │  - Crypto    │     │  - Export    │ │
+│  │              │     │  - Crypto    │     │  - Export    │ │
 │  └──────────────┘     │  - Models    │     └──────────────┘ │
-│         │              └──────────────┘          │           │
-│         │                                        │           │
-│         └── POST /api/render ───────────────────→│           │
-│         └── SignalR Hub ─────────────────────────│           │
-│         └── Embed (同进程 WebApplication) ────────│           │
+│                       └──────────────┘                      │
 └─────────────────────────────────────────────────────────────┘
 ```
 
@@ -31,13 +27,11 @@
 
 | 模式 | 命令 | 说明 |
 |------|------|------|
-| CLI 查询 | `archery query` | 执行 SQL，输出 JSON/文件路径/推送 Display |
+| CLI 查询 | `archery query` | 执行 SQL，输出 JSON/文件路径 |
 | CLI 配置 | `archery config` | 设置/查看/清除凭据 |
 | CLI 快捷查询 | `archery quick-query` | 执行内置/自定义快捷查询（含告警总览 `alert-overview`） |
-| CLI 渲染 | `archery display` | 将文件/JSON 推送至 Display 服务 |
 | CLI MCP | `archery mcp` | 作为 MCP Server 运行（stdio transport） |
-| Display 独立 | `archery serve` | 启动独立 Display 服务进程 |
-| CLI Embed | `archery serve --embed` | CLI 进程内嵌 Display 服务（同进程） |
+| Display 独立 | `dotnet run --project src/ArcheryDisplay` | 独立运行 Display 可视化服务（不由 CLI 提供） |
 
 ### 1.3 关键数据流
 
@@ -48,17 +42,10 @@ Archery API ←──── 登录/查询 ─────→ Archery.Core.Auth +
 CLI 命令层 (CliFx) ←── 读取结果 ───→ ResultService
       │                                │
       ├─ --full: stdout JSON           │
-      ├─ --file: 保存文件，输出路径     │
-      └─ --display: 保存文件 + POST → Display → 输出 FilePath + SessionId + URL     │
-                                      │
-Display 服务 ←── SignalR ──→ 浏览器 Tab 渲染
-      │
-      ├─ RenderRequest (含查询参数 + 结果 + 自定义元信息)
-      ├─ 每个 Tab 展示: SQL | Instance | DB | QueryTime | ...
-      ├─ 动态 Antd Table (排序/筛选/分页)
-      ├─ 导出按钮 (CSV/JSON/Excel)
-      └─ 自定义额外信息区
+      └─ --file: 保存文件，输出路径     │
 ```
+
+`ArcheryDisplay` 为独立 Blazor 项目，可单独启动并通过其 REST API / SignalR 渲染查询结果（CLI 不再内置 `--display` / `serve` / `display`）。
 
 ---
 
@@ -110,16 +97,12 @@ E:\Work\ai\console\archery-cli\
 │   │   │   ├── ConfigClearCommand.cs      # archery config clear
 │   │   │   ├── QueryCommand.cs            # archery query (核心查询命令)
 │   │   │   ├── QuickQueryCommands.cs      # archery quick-query
-│   │   │   ├── DisplayCommand.cs          # archery display (推送渲染)
-│   │   │   ├── ServeCommand.cs            # archery serve [--embed]
 │   │   │   └── McpCommand.cs              # archery mcp (MCP Server 模式)
 │   │   ├── Services\
-│   │   │   ├── McpServerHost.cs           # MCP Server 运行逻辑
-│   │   │   └── DisplayEmbedHost.cs        # CLI 内嵌 Blazor WebApplication
+│   │   │   └── McpServerHost.cs           # MCP Server 运行逻辑
 │   │   └── OutputFormatters\
 │   │       ├── JsonOutputFormatter.cs     # JSON 格式化输出
-│   │       ├── FileOutputFormatter.cs     # 文件保存 + 路径输出
-│   │       └── DisplayOutputFormatter.cs  # Display 推送 + 浏览器打开
+│   │       └── FileOutputFormatter.cs     # 文件保存 + 路径输出
 │   │
 │   ├── ArcheryDisplay\                    # Blazor Server 显示服务
 │   │   ├── ArcheryDisplay.csproj          # Antd Blazor + SignalR
@@ -187,9 +170,6 @@ public class ArcheryConfig
     public string DefaultInstance { get; set; } = "";
     public string DefaultDb { get; set; } = "";
     
-    // Display 服务地址
-    public string DisplayServiceUrl { get; set; } = "http://localhost:5100";
-    
     // 输出模式默认值
     public OutputMode DefaultOutputMode { get; set; } = OutputMode.Full;
 }
@@ -197,8 +177,7 @@ public class ArcheryConfig
 public enum OutputMode
 {
     Full,    // 完整 JSON → stdout
-    File,    // 保存文件 → 输出路径
-    Display  // 保存文件 + 推送 Display 服务 → 输出文件路径 + SessionId + URL
+    File     // 保存文件 → 输出路径
 }
 ```
 
@@ -236,7 +215,7 @@ public string? InnerStatus { get; set; }   // Archery data 层的 status 字段�
 }
 ```
 
-### 3.3 RenderRequest 模型（CLI → Display 交互核心）
+### 3.3 RenderRequest 模型（独立 Display 项目交互模型）
 
 ```csharp
 // Archery.Core/Models/RenderRequest.cs
@@ -314,7 +293,7 @@ public class RenderResult
     /// <summary>渲染会话 ID</summary>
     public string SessionId { get; set; } = "";
     
-    /// <summary>结果文件路径（--display 模式下）</summary>
+    /// <summary>结果文件路径</summary>
     public string FilePath { get; set; } = "";
     
     /// <summary>浏览器访问 URL</summary>
@@ -523,22 +502,14 @@ Logs:    %APPDATA%/archery-cli/logs/                   (运行日志)
 ```
 archery
 ├── config
-│   ├── set       [--host] [--username] [--password] [--display-url] [--default-instance] [--default-db]
+│   ├── set       [--host] [--username] [--password] [--default-instance] [--default-db]
 │   ├── get       [--show-password]          # 默认密码掩码显示
 │   └── clear     [--keep-host]              # 清除凭据但保留 host
 ├── query        --instance <name> --db <name> --sql <sql>
 │               [--schema <s>] [--table <t>] [--limit <n>]
-│               [--full | --file | --display]
-│               [--session-id <sessionId>]   # Display 模式下更新已有 Tab
-│               [--title <title>]            # Display 模式下 Tab 标题
-│               [--custom-info <key=value>]  # 自定义额外信息，可多次传入
-│               例: --custom-info 来源=MCP --custom-info 环境=生产
-├── quick-query  <name> [--param key=value] [--full | --file | --display]
+│               [--full | --file]
+├── quick-query  <name> [--param key=value] [--full | --file]
 │               # 内置 alert-overview 查询告警总览（占位符 timeStart / timeEnd）
-├── display      <filepath-or-json>
-│               [--session-id <sessionId>] [--title <title>]
-│               [--custom-info <key=value>]
-├── serve        [--port 5100] [--embed]     # --embed: CLI 进程内嵌
 └── mcp          # MCP Server 模式 (stdio transport)
 ```
 
@@ -562,37 +533,14 @@ $ archery query --instance RZ_BJ_OPS_ADMIN --db devops_center --sql "SELECT 1" -
 %APPDATA%/archery-cli/results/20260616_103000_a1b2c3d4.json
 ```
 
-#### `--display`
+### 6.3 Display 独立项目
+
+CLI 不再内置 Display 服务或 `--display` 输出模式。`src/ArcheryDisplay` 保留为独立 Blazor 项目，可单独启动：
 
 ```bash
-$ archery query --instance RZ_BJ_OPS_ADMIN --db devops_center \
-    --sql "SELECT * FROM report_document_source WHERE document_code='HK023'" \
-    --display --title "HK023查询" --custom-info "来源=MCP,环境=生产"
-
-# stdout 输出:
-FilePath: %APPDATA%/archery-cli/results/20260616_103000_a1b2c3d4.json
-SessionId: a1b2c3d4-e5f6-7890-abcd-ef1234567890
-URL: http://localhost:5100/display/a1b2c3d4-e5f6-7890-abcd-ef1234567890
-# 浏览器自动打开该 URL
-```
-
-### 6.3 Embed 模式
-
-```bash
-# 启动 CLI + 内嵌 Display 服务（同进程）
-$ archery serve --embed --port 5100
-
-# 内部流程：
-# 1. 创建 WebApplication (Blazor Server + Minimal API + SignalR)
-# 2. CLI 注册为 CliFx 命令处理器
-# 3. Display 服务和 CLI 共享同一个 Archery.Core 实例
-# 4. CLI 命令通过内部 Service 直接调用（不走 HTTP）
-# 5. 退出: Ctrl+C 同时关闭 CLI + Display
-
-# 优势:
-# - 无需启动两个进程
-# - 共享认证缓存（CLI 登录后 Display 自动可用）
-# - 部署简化（单 exe 包含所有功能）
+dotnet run --project src/ArcheryDisplay
+# 或单独发布后运行
+dotnet publish src/ArcheryDisplay -c Release -r win-x64 --self-contained
 ```
 
 ---
@@ -602,7 +550,7 @@ $ archery serve --embed --port 5100
 ### 7.1 Blazor Server 启动架构
 
 ```csharp
-// ArcheryDisplay/Program.cs (或 ArcheryCli/Services/DisplayEmbedHost.cs 用于 embed 模式)
+// ArcheryDisplay/Program.cs（独立项目）
 var builder = WebApplication.CreateBuilder(args);
 
 // Antd Blazor
@@ -620,7 +568,7 @@ builder.Services.AddSingleton<SessionManager>();
 builder.Services.AddSingleton<ExportService>();
 builder.Services.AddSingleton<DisplayNotificationService>();
 
-// Archery.Core 服务 (embed 模式下共享)
+// Archery.Core 服务
 builder.Services.AddSingleton<ArcheryAuthService>();
 builder.Services.AddSingleton<CookieCache>();
 builder.Services.AddSingleton<ConfigService>();
@@ -668,7 +616,7 @@ POST /api/render:
     customInfo?: Dict<string,string>  # 自定义额外信息
   响应: RenderResult
     sessionId: string         # 渲染会话ID
-    filePath: string          # 结果文件路径（--display模式下）
+    filePath: string          # 结果文件路径
     url: string               # 浏览器访问URL
 
 PUT /api/render/{sessionId}:
@@ -1122,16 +1070,13 @@ public class McpServerHost
 {
     // 注册的 MCP 工具:
     // 1. archeryQuery    — SQL 查询 (与现有 MCP 一致)
-    // 2. archeryDisplay  — 推送结果到 Display 服务
     
     // 关键设计:
     // - MCP 模式使用已持久化的配置（无需 env 传递）
     // - archeryQuery 默认 --file 模式（返回文件路径更适合 AI Agent）
-    // - archeryDisplay 可选推送（AI Agent 可在后续步骤调用）
     
     // 响应格式:
     // archeryQuery → 返回文件路径 (便于 AI 用 Read 工具读取)
-    // archeryDisplay → 返回 SessionId + URL
 }
 ```
 
@@ -1153,16 +1098,6 @@ public class McpServerHost
         "tableName": { "type": "string", "default": "" },
         "limitNumber": { "type": "integer", "default": 100, "minimum": 1, "maximum": 10000 },
         "outputMode": { "type": "string", "enum": ["full", "file"], "default": "file" }
-      }
-    },
-    {
-      "name": "archeryDisplay",
-      "description": "将查询结果推送至 Display 服务渲染为交互式表格",
-      "inputSchema": {
-        "filePath": { "type": "string", "description": "结果文件路径" },
-        "sessionId": { "type": "string", "description": "可选，更新已有 Tab" },
-        "title": { "type": "string", "description": "Tab 标题" },
-        "customInfo": { "type": "object", "description": "自定义额外信息" }
       }
     },
     {
@@ -1208,66 +1143,13 @@ public class McpServerHost
 
 ---
 
-## 十一、Embed Display 模式设计
+## 十一、Display 独立项目
 
-### 11.1 核心思路
+CLI 不再内置 Display 服务、`display` / `serve` 命令与 `--display` 输出模式。`src/ArcheryDisplay` 作为独立 Blazor Server 项目保留，共享 `Archery.Core` 的模型与查询能力，按需单独启动或发布：
 
-CLI 进程内同时运行：
-- CliFx 命令处理（交互式终端）
-- Blazor Server WebApplication（后台服务）
-
-两者共享同一个 DI 容器和 Archery.Core 服务实例。
-
-```csharp
-// ArcheryCli/Services/DisplayEmbedHost.cs
-public class DisplayEmbedHost
-{
-    private WebApplication? _app;
-    
-    public async Task StartAsync(int port, CancellationToken ct)
-    {
-        var builder = WebApplication.CreateBuilder();
-        builder.WebHost.UseUrls($"http://localhost:{port}");
-        
-        // 注册所有服务（与独立 Display 相同）
-        RegisterServices(builder.Services);
-        
-        _app = builder.Build();
-        ConfigureApp(_app);
-        
-        // 后台启动，不阻塞 CLI
-        await _app.StartAsync(ct);
-    }
-    
-    public async Task StopAsync(CancellationToken ct)
-    {
-        if (_app != null)
-            await _app.StopAsync(ct);
-    }
-    
-    // CLI 命令在 embed 模式下直接调用 SessionManager，不走 HTTP
-    public RenderSession CreateSession(RenderRequest request)
-    {
-        var sessionManager = _app!.Services.GetRequiredService<SessionManager>();
-        var session = sessionManager.Create(request);
-        // 仍然通过 SignalR 通知浏览器
-        var notifier = _app.Services.GetRequiredService<DisplayNotificationService>();
-        notifier.NotifyCreated(session.SessionId, session.Title);
-        return session;
-    }
-}
-```
-
-### 11.2 Embed vs 独立对比
-
-| 维度 | 独立进程 | Embed |
-|------|----------|-------|
-| 启动 | `archery serve` 单独运行 | `archery serve --embed` CLI 内嵌 |
-| 通信 | HTTP POST | 直接方法调用 + SignalR |
-| 认证共享 | 不共享（各自登录） | 共享（一次登录全可用） |
-| 部署 | 两个 exe | 单 exe |
-| 进程管理 | 需管理两个进程 | Ctrl+C 一起退出 |
-| 灵活性 | 可独立升级 Display | 需整体升级 |
+- 启动：`dotnet run --project src/ArcheryDisplay`
+- 发布：`dotnet publish src/ArcheryDisplay -c Release -r <rid> --self-contained`
+- 通过 REST API（`/api/render`、`/api/sessions`、`/api/export`、`/health`）与浏览器页面使用
 
 ---
 
@@ -1315,8 +1197,7 @@ public class DisplayEmbedHost
 | 配置文件损坏 | 提示重建，不自动覆盖 |
 | 登录失败 | 清缓存 → 重试一次 → 报错退出 |
 | Cookie 过期 | 自动重新登录（透明） |
-| Display 服务不可达 | `--display` 模式降级为 `--file` + 提示 |
-| SQL 查询返回 error | 展示 error 信息在 Tab |
+| SQL 查询返回 error | 展示 error 信息 |
 | 大结果集 (>5000行) | Antd Table virtual scroll + 分页 |
 | MCP stdin 无输入 | 正常等待（MCP 协议） |
 

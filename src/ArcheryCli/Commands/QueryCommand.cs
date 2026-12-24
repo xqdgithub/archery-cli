@@ -35,18 +35,6 @@ public partial class QueryCommand : ICommand
     [CommandOption("file", Description = "保存到文件并输出路径")]
     public bool File { get; set; }
 
-    [CommandOption("display", Description = "推送 Display 服务并打开浏览器")]
-    public bool Display { get; set; }
-
-    [CommandOption("session-id", Description = "更新已有 Tab 的 SessionId")]
-    public string? SessionId { get; set; }
-
-    [CommandOption("title", Description = "Tab 标题")]
-    public string? Title { get; set; }
-
-    [CommandOption("custom-info", Description = "自定义额外信息 (key=value, 可多次传入)")]
-    public IReadOnlyList<string>? CustomInfo { get; set; }
-
     public required QueryExecutionService QueryExecutionService { get; set; }
     public required InstanceCatalogService CatalogService { get; set; }
 
@@ -75,12 +63,7 @@ public partial class QueryCommand : ICommand
                 LimitNumber = Limit
             },
             Full = Full,
-            File = File,
-            Display = Display,
-            SessionId = SessionId,
-            Title = Title,
-            CustomInfo = CustomInfo,
-            Source = "CLI"
+            File = File
         }, console);
     }
 }

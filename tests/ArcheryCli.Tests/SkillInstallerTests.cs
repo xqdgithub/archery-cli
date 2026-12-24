@@ -43,7 +43,7 @@ public class SkillInstallerTests : IDisposable
             var report = _installer.Install("cursor", _workDir, force: false, sourceDirectory: _sourceDir);
 
             // Assert
-            Assert.Equal(9, report.InstalledCount);
+            Assert.Equal(8, report.InstalledCount);
             Assert.Equal(0, report.SkippedCount);
             Assert.True(File.Exists(Path.Combine(_workDir, ".cursor", "skills", "archery-query", "SKILL.md")));
             var generatedSkill = File.ReadAllText(Path.Combine(_workDir, ".cursor", "skills", "archery-quick-query", "SKILL.md"));
@@ -70,7 +70,7 @@ public class SkillInstallerTests : IDisposable
 
             // Assert
             Assert.Equal(0, report.InstalledCount);
-            Assert.Equal(9, report.SkippedCount);
+            Assert.Equal(8, report.SkippedCount);
         }
         finally
         {
@@ -93,7 +93,7 @@ public class SkillInstallerTests : IDisposable
 
             // Assert
             Assert.Equal(0, report.InstalledCount);
-            Assert.Equal(9, report.OverwrittenCount);
+            Assert.Equal(8, report.OverwrittenCount);
             Assert.Contains("archery-query", File.ReadAllText(Path.Combine(_workDir, ".cursor", "skills", "archery-query", "SKILL.md")));
         }
         finally
@@ -140,7 +140,7 @@ public class SkillInstallerTests : IDisposable
             Assert.True(Directory.Exists(Path.Combine(_workDir, ".cursor", "skills", "archery-query")));
             Assert.True(Directory.Exists(Path.Combine(_workDir, ".opencode", "skills", "archery-query")));
             Assert.True(Directory.Exists(Path.Combine(_workDir, ".agents", "skills", "archery-query")));
-            Assert.Equal(27, report.InstalledCount);
+            Assert.Equal(24, report.InstalledCount);
         }
         finally
         {

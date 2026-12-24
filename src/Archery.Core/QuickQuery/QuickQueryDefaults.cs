@@ -35,7 +35,6 @@ public static class QuickQueryDefaults
                     """,
                 LimitNumber = 100,
                 DefaultOutputMode = OutputMode.Full,
-                DefaultDisplayTitle = "酒店所在数据库",
                 CreatedAt = now,
                 UpdatedAt = now
             },
@@ -48,7 +47,6 @@ public static class QuickQueryDefaults
                 SqlContent = "select document_code,source_code from report_document_source where document_code='{{code}}'",
                 LimitNumber = 100,
                 DefaultOutputMode = OutputMode.Full,
-                DefaultDisplayTitle = "报表数据源",
                 CreatedAt = now,
                 UpdatedAt = now
             },
@@ -83,7 +81,6 @@ public static class QuickQueryDefaults
                     """,
                 LimitNumber = 100,
                 DefaultOutputMode = OutputMode.Full,
-                DefaultDisplayTitle = "告警总览",
                 CreatedAt = now,
                 UpdatedAt = now
             }

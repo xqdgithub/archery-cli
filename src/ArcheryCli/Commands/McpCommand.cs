@@ -5,8 +5,6 @@ using System.Text.Json;
 using System.Text.Encodings.Web;
 using Archery.Core.Config;
 using Archery.Core.Query;
-using Archery.Core.Result;
-using Archery.Core.Display;
 using ArcheryCli.Services;
 using Archery.Core.Models;
 
@@ -17,8 +15,6 @@ public partial class McpCommand : ICommand
 {
     public required ConfigService ConfigService { get; set; }
     public required ArcheryQueryService QueryService { get; set; }
-    public required ResultService ResultService { get; set; }
-    public required DisplayClient DisplayClient { get; set; }
     public required McpToolHandler McpToolHandler { get; set; }
 
     // 紧凑 + 中文不编码（MCP 响应减少 token）
@@ -115,35 +111,6 @@ public partial class McpCommand : ICommand
                 var toolName = root.GetProperty("params").GetProperty("name").GetString();
                 var args = root.GetProperty("params").GetProperty("arguments");
 
-                if (toolName == "archeryDisplay")
-                {
-                    var filePath = args.GetProperty("filePath").GetString() ?? "";
-                    var readResult = await ResultService.ReadResultAsync(filePath);
-                    if (readResult is null)
-                        return JsonRpcError(id, -32602, "文件不存在或无法读取: " + filePath);
-
-                    var sessionId = args.TryGetProperty("sessionId", out var sidEl) ? sidEl.GetString() : null;
-                    var title = args.TryGetProperty("title", out var titleEl) ? titleEl.GetString() : null;
-                    var customInfoDict = new Dictionary<string, string>();
-                    if (args.TryGetProperty("customInfo", out var ciEl) && ciEl.ValueKind == JsonValueKind.Object)
-                        foreach (var prop in ciEl.EnumerateObject())
-                            customInfoDict[prop.Name] = prop.Value.GetString() ?? "";
-
-                    var renderRequest = new RenderRequest
-                    {
-                        SessionId = sessionId,
-                        Title = title,
-                        Data = readResult,
-                        CustomInfo = customInfoDict
-                    };
-                    var renderResult = await DisplayClient.RenderAsync(config.DisplayServiceUrl, renderRequest);
-                    if (renderResult is null)
-                        return JsonRpcError(id, -32602, "Display 服务不可达");
-
-                    var displayJson = JsonSerializer.Serialize(new { sessionId = renderResult.SessionId, url = renderResult.Url }, CompactJsonOpts);
-                    return JsonRpcResult(id, new { content = new[] { new { type = "text", text = displayJson } } });
-                }
-
                 var toolResult = await McpToolHandler.HandleToolCallAsync(toolName ?? "", args, config, password);
                 if (toolResult is null)
                     return JsonRpcError(id, -32602, $"未知工具: {toolName}");
@@ -173,8 +140,7 @@ public partial class McpCommand : ICommand
         Tool("checkSql", "工单 SQL 检查", new { groupName = Str("资源组"), instanceName = Str("实例"), dbName = Str("库"), sqlContent = Str("SQL") }, ["groupName", "instanceName", "dbName", "sqlContent"]),
         Tool("submitWorkflow", "提交 SQL 工单", new { workflowName = Str("名称"), groupName = Str("资源组"), instanceName = Str("实例"), dbName = Str("库"), sqlContent = Str("SQL"), isBackup = new { type = "boolean", @default = true }, demandUrl = Str("需求链接") }, ["workflowName", "groupName", "instanceName", "dbName", "sqlContent"]),
         Tool("getWorkflowList", "列出工单", new { status = Str("状态"), startDate = Str("开始日期"), endDate = Str("结束日期"), limit = Int(50) }, []),
-        Tool("getWorkflowDetail", "工单详情", new { workflowId = Int(0) }, ["workflowId"]),
-        Tool("archeryDisplay", "推送 Display", new { filePath = Str("结果文件路径"), sessionId = Str("SessionId"), title = Str("标题") }, ["filePath"])
+        Tool("getWorkflowDetail", "工单详情", new { workflowId = Int(0) }, ["workflowId"])
     ];
 
     private static object Tool(string name, string desc, object properties, string[] required)

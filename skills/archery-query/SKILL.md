@@ -8,7 +8,7 @@ description: Executes SQL queries against Archery instances via CLI. Use when th
 ## 何时使用
 
 - 用户要执行 SQL 查库（通用场景）
-- 需要 JSON 结果、保存文件、或 Display 可视化
+- 需要 JSON 结果或保存文件
 
 **优先使用 `archery-quick-query`：** 若任务匹配本机已配置的快捷查询（见 `archery init` 部署的 catalog），优先 `archery quick-query run <name>`。
 
@@ -20,7 +20,6 @@ description: Executes SQL queries against Archery instances via CLI. Use when th
 
 - 报表 XML、`report_document`、`report_document_source`、报表元数据 → `archery-report-query`
 - 告警总览 → 内置快捷查询 `alert-overview`（`archery quick-query alert-overview`）
-- 仅启动 Display → `archery-display`
 
 ## 命令速查
 
@@ -33,9 +32,6 @@ archery query --instance <实例> --db <库> --sql "<SQL>" --full
 
 # 保存到文件，stdout 仅输出路径
 archery query --instance <实例> --db <库> --sql "<SQL>" --file
-
-# 推送 Display 可视化
-archery query --instance <实例> --db <库> --sql "<SQL>" --display --title "标题"
 ```
 
 ## 必填参数
@@ -48,13 +44,12 @@ archery query --instance <实例> --db <库> --sql "<SQL>" --display --title "�
 
 ## 输出模式
 
-互斥，优先级：`--full` > `--file` > `--display` > 配置默认（DefaultOutputMode）
+互斥，优先级：`--full` > `--file` > 配置默认（DefaultOutputMode）
 
 | 标志 | stdout 输出 |
 |------|-------------|
 | `--full` | 完整 QueryResponse JSON |
 | `--file` | 单行文件路径 |
-| `--display` | `FilePath:` / `SessionId:` / `URL:` 三行 |
 
 结果文件目录：`%APPDATA%/archery-cli/results/`
 

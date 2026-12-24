@@ -6,7 +6,6 @@ namespace ArcheryDisplay.Extensions;
 
 /// <summary>
 /// Display 服务 Minimal API 路由统一注册扩展
-/// 消除 Program.cs 与 DisplayEmbedHost.cs 之间的路由定义重复
 /// </summary>
 public static class DisplayApiExtensions
 {
